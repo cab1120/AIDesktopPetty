@@ -9,7 +9,8 @@ namespace AIDesktopPetty.Art.Scenes
 {
     [DisallowMultipleComponent]
     public sealed class SakuramachiWorldBindings
-        : WorldContentBindingsBehaviour
+        : WorldContentBindingsBehaviour,
+            IWorldExperienceStarter
     {
         [Header("Station Loop")]
 
@@ -36,6 +37,12 @@ namespace AIDesktopPetty.Art.Scenes
 
         public PlayableDirector Director =>
             director;
+        
+        [Header("World Experience")]
+        [SerializeField]
+        private SakuramachiExperienceController experience;
+
+        public SakuramachiExperienceController Experience => experience;
 
 
         // =====================================================
@@ -94,6 +101,12 @@ namespace AIDesktopPetty.Art.Scenes
                 error =
                     "SkyboxRotator 未绑定。";
 
+                return false;
+            }
+            
+            if (experience == null)
+            {
+                error = "SakuramachiExperienceController 未绑定。";
                 return false;
             }
 
@@ -344,10 +357,29 @@ namespace AIDesktopPetty.Art.Scenes
 
         public override void Deactivate()
         {
+            experience?.StopExperience();
+
             if (skyboxRotator != null)
-            {
                 skyboxRotator.Deactivate();
-            }
         }
+        
+        
+
+
+        public bool TryBeginExperience(
+            Func<bool> isCurrentWorld,
+            out string error)
+        {
+            if (experience == null)
+            {
+                error = "SakuramachiExperienceController 未绑定。";
+                return false;
+            }
+
+            return experience.TryBegin(
+                isCurrentWorld,
+                out error);
+        }
+
     }
 }

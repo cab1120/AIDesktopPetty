@@ -1,18 +1,62 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
-public class CharacterFacade : MonoBehaviour
+public sealed class CharacterFacade : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    [SerializeField] private CharacterNavigator navigator;
+    [SerializeField] private CharacterAnimationController animationController;
+    [SerializeField] private CharacterLookController lookController;
+
+    public bool IsReady =>
+        navigator != null && navigator.IsReady;
+
+    public bool TryActivate(out string error)
     {
-        
+        if (navigator == null)
+        {
+            error = "CharacterNavigator 未配置";
+            return false;
+        }
+
+        if (!navigator.TryInitialize(out error))
+            return false;
+
+        if (lookController == null ||
+            !lookController.TryActivate(out error))
+        {
+            navigator.Deactivate();
+            return false;
+        }
+
+        animationController?.ResetAnimation();
+
+        return true;
     }
 
-    // Update is called once per frame
-    void Update()
+    public void MoveTo(
+        Transform target,
+        float timeoutSeconds,
+        Action<CharacterMoveStatus> completed)
     {
-        
+        if (!IsReady)
+        {
+            completed?.Invoke(CharacterMoveStatus.Unreachable);
+            return;
+        }
+
+        navigator.MoveTo(target, timeoutSeconds, completed);
+    }
+
+    public void CancelCurrent()
+    {
+        navigator?.Cancel();
+        animationController?.ResetAnimation();
+    }
+
+    public void Deactivate()
+    {
+        lookController?.Deactivate();
+        navigator?.Deactivate();
+        animationController?.ResetAnimation();
     }
 }

@@ -534,6 +534,47 @@ namespace AIDesktopPetty.Application.World
                 yield break;
             }
 
+            
+            // World 已经进入 Explore，且 Presentation
+            // 已经将控制权交给当前世界。
+
+            // StateChanged 观察者可能同步触发退出，
+            // 因此这里必须再次确认 Scope 仍然有效。
+            if (!IsCurrentScope(scope) ||
+                state != WorldState.Explore ||
+                scope.ExitRequested)
+            {
+                yield break;
+            }
+
+            if (scope.RuntimeBindings == null)
+            {
+                Debug.LogError(
+                    "[World] 无法开始体验：RuntimeBindings 已失效。");
+
+                RequestExit();
+                yield break;
+            }
+
+            // 捕获本次世界实例，而不是动态绑定“任意当前世界”。
+            Func<bool> isCurrentWorld = () =>
+                IsCurrentScope(scope) &&
+                state == WorldState.Explore &&
+                !scope.ExitRequested;
+
+            if (!scope.RuntimeBindings.TryBeginExperience(
+                    isCurrentWorld,
+                    out string experienceError))
+            {
+                Debug.LogError(
+                    "[World] 体验启动失败：" + experienceError);
+
+                // 不能让一个未完成初始化的世界
+                // 长期停留在 Explore。
+                RequestExit();
+                yield break;
+            }
+
 
             Debug.Log(
                 $"[World] Enter completed: " +

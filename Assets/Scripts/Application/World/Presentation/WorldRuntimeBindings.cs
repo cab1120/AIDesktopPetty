@@ -210,5 +210,35 @@ namespace AIDesktopPetty.Application.World
                 }
             }
         }
+        
+        public bool TryBeginExperience(
+            System.Func<bool> isCurrentWorld,
+            out string error)
+        {
+            if (contentBindings == null)
+            {
+                error = "World Content Bindings 未绑定。";
+                return false;
+            }
+
+            if (isCurrentWorld == null)
+            {
+                error = "缺少世界有效性校验。";
+                return false;
+            }
+
+            if (contentBindings is IWorldExperienceStarter starter)
+            {
+                return starter.TryBeginExperience(
+                    isCurrentWorld,
+                    out error);
+            }
+
+            // 其他世界不一定有入场体验。
+            // 没实现接口表示不需要额外启动。
+            error = null;
+            return true;
+        }
+
     }
 }
