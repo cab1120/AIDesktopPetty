@@ -16,6 +16,21 @@ public sealed class CharacterNavigator : MonoBehaviour
     [SerializeField] private float arrivalTolerance = 0.08f;
     [SerializeField] private float stoppingVelocity = 0.1f;
     
+    [Header("短距离行走优化")]
+    [SerializeField] private bool adaptiveShortMove = true;
+
+    [SerializeField, Min(0.1f)]
+    private float shortPathThreshold = 1.5f;
+
+    [SerializeField, Min(0.1f)]
+    private float preferredShortMoveSeconds = 1.2f;
+
+    [SerializeField, Min(0.1f)]
+    private float minimumShortMoveSpeed = 0.45f;
+
+    private float normalMoveSpeed;
+    private float moveStartedAt;
+    
     
     /// <summary>
     /// 是否仍有一条尚未完成的移动请求。
@@ -50,17 +65,22 @@ public sealed class CharacterNavigator : MonoBehaviour
     {
         get
         {
-            if (!IsReady || agent.isStopped || agent.speed <= 0.001f)
+            if (!IsReady ||
+                agent.isStopped ||
+                normalMoveSpeed <= 0.001f)
+            {
                 return 0f;
+            }
 
             return Mathf.Clamp01(
-                agent.velocity.magnitude / agent.speed);
+                agent.velocity.magnitude / normalMoveSpeed);
         }
     }
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        normalMoveSpeed = agent.speed;
     }
 
     // 只在场景 NavMesh 已经可用时调用
@@ -166,6 +186,38 @@ public sealed class CharacterNavigator : MonoBehaviour
             InvokeSafely(completed, CharacterMoveStatus.Unreachable);
             return;
         }
+        
+        float pathLength = CalculatePathLength(path);
+
+        // 扣除 Agent 的停止范围，估算实际移动距离
+        float travelDistance = Mathf.Max(
+            0f,
+            pathLength - agent.stoppingDistance);
+
+        float selectedSpeed = normalMoveSpeed;
+
+        if (adaptiveShortMove &&
+            travelDistance < shortPathThreshold)
+        {
+            float expectedSpeed =
+                travelDistance / preferredShortMoveSeconds;
+
+            float minSpeed = Mathf.Min(
+                minimumShortMoveSpeed,
+                normalMoveSpeed);
+
+            selectedSpeed = Mathf.Clamp(
+                expectedSpeed,
+                minSpeed,
+                normalMoveSpeed);
+        }
+
+        agent.speed = selectedSpeed;
+
+        Debug.Log(
+            $"[Navigator] Path={pathLength:F2}, " +
+            $"Travel={travelDistance:F2}, " +
+            $"Speed={selectedSpeed:F2}");
 
         agent.isStopped = false;
 
@@ -272,13 +324,18 @@ public sealed class CharacterNavigator : MonoBehaviour
 
     private void StopAgent()
     {
-        if (agent != null &&
-            agent.isActiveAndEnabled &&
+        if (agent == null)
+            return;
+
+        if (agent.isActiveAndEnabled &&
             agent.isOnNavMesh)
         {
             agent.isStopped = true;
             agent.ResetPath();
         }
+
+        // 恢复正常最大速度，不影响下一次移动
+        agent.speed = normalMoveSpeed;
     }
 
     private static void InvokeSafely(
@@ -296,6 +353,24 @@ public sealed class CharacterNavigator : MonoBehaviour
         {
             Debug.LogException(e);
         }
+    }
+    
+    private static float CalculatePathLength(NavMeshPath path)
+    {
+        if (path == null || path.corners.Length < 2)
+            return 0f;
+
+        Vector3[] corners = path.corners;
+        float length = 0f;
+
+        for (int i = 1; i < corners.Length; i++)
+        {
+            length += Vector3.Distance(
+                corners[i - 1],
+                corners[i]);
+        }
+
+        return length;
     }
 
     private void OnDisable()

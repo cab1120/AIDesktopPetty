@@ -135,17 +135,25 @@ namespace AIDesktopPetty.Art.Scenes
             }
         }
 
+
         public void StopExperience()
         {
-            if (phase == WorldExperiencePhase.Stopping)
+            // 未启动或正在停用时，直接返回。
+            // 防止 OnDisable 再次执行清理。
+            if (phase == WorldExperiencePhase.Inactive ||
+                phase == WorldExperiencePhase.Stopping)
+            {
                 return;
+            }
 
             phase = WorldExperiencePhase.Stopping;
 
-            // 先关闭交互流程和动作请求，
-            // 再释放相机和角色。
-            vendingRunner?.Cancel();
-            actionQueue?.Deactivate();
+            // 注意：Unity 对象不用 ?. 调用
+            if (vendingRunner != null)
+                vendingRunner.Cancel();
+
+            if (actionQueue != null)
+                actionQueue.Deactivate();
 
             if (welcome != null)
             {
@@ -153,12 +161,16 @@ namespace AIDesktopPetty.Art.Scenes
                 welcome.AbortForWorldExit();
             }
 
-            character?.Deactivate();
-            registry?.Clear();
+            if (character != null)
+                character.Deactivate();
+
+            if (registry != null)
+                registry.Clear();
 
             isCurrentWorld = null;
             phase = WorldExperiencePhase.Inactive;
         }
+
 
         private bool IsCurrentWorld()
         {
