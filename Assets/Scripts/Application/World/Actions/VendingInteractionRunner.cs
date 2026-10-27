@@ -15,6 +15,10 @@ public sealed class VendingInteractionRunner : MonoBehaviour
 
     [SerializeField] private bool hasInteractAnimation;
     [SerializeField] private float interactDuration = 1.2f;
+    
+    [Header("交互完成后的停留")]
+    [SerializeField, Range(0f, 10f)]
+    private float afterInteractionStaySeconds = 2.8f;
 
     private readonly Queue<WorldActionRequest> steps =
         new Queue<WorldActionRequest>();
@@ -135,13 +139,27 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         steps.Enqueue(interactionRequest);
 
         // =================================================
-        // Step 3: 返回 Home
+        // Step 3: 交互完成后原地停留
+        // 等待期间音效与右上角字幕可以正常播放
+        // =================================================
+
+        if (afterInteractionStaySeconds > 0f)
+        {
+            steps.Enqueue(new WorldActionRequest(
+                WorldActionKind.Wait,
+                durationSeconds: afterInteractionStaySeconds,
+                timeoutSeconds: afterInteractionStaySeconds + 1f));
+        }
+
+        // =================================================
+        // Step 4: 返回 Home
         // =================================================
 
         steps.Enqueue(new WorldActionRequest(
             WorldActionKind.MoveToPOI,
             poiId: homePoiId,
             timeoutSeconds: 15f));
+
 
         running = true;
 
@@ -172,6 +190,12 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         }
 
         activeStep = steps.Dequeue();
+        Debug.Log(
+            $"[Vending] 准备提交动作：" +
+            $"Kind={activeStep.Kind}, " +
+            $"POI={activeStep.POIId}, " +
+            $"Duration={activeStep.DurationSeconds:F2}, " +
+            $"剩余步骤={steps.Count}");
 
         if (!queue.TryEnqueue(
                 activeStep,
@@ -205,6 +229,12 @@ public sealed class VendingInteractionRunner : MonoBehaviour
             return;
 
         activeStep = null;
+        Debug.Log(
+            $"[Vending] 动作完成：" +
+            $"Kind={request.Kind}, " +
+            $"Status={result.Status}, " +
+            $"Detail={result.Detail}, " +
+            $"剩余步骤={steps.Count}");
 
         // =================================================
         // 1. 失败或取消：立即终止流程

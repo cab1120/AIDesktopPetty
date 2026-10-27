@@ -1368,7 +1368,7 @@ MonoBehaviour:
   registry: {fileID: 282337137}
   vendingRunner: {fileID: 562743819}
   welcome: {fileID: 1533573268}
-  standaloneTestMode: 1
+  standaloneTestMode: 0
 --- !u!114 &562743819
 MonoBehaviour:
   m_ObjectHideFlags: 0
