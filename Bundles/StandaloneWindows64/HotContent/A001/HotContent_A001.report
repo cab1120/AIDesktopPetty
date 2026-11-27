@@ -1,0 +1,130 @@
+{
+    "Summary": {
+        "YooVersion": "3.0.7",
+        "UnityVersion": "2021.3.21f1c1",
+        "BuildDate": "2026/11/22 20:14:26",
+        "BuildSeconds": 2,
+        "BuildTarget": 19,
+        "BuildPipeline": "ScriptableBuildPipeline",
+        "BuildBundleType": 2,
+        "BuildPackageName": "HotContent",
+        "BuildPackageVersion": "A001",
+        "BuildPackageNote": "2026/11/22 20:14:23",
+        "UniqueBundleName": true,
+        "EnableAddressable": true,
+        "SupportExtensionless": true,
+        "LocationToLower": false,
+        "IncludeAssetGuid": false,
+        "AutoCollectShaders": false,
+        "IgnoreRuleName": "YooAsset.Editor.NormalIgnoreRule",
+        "ClearBuildCacheFiles": true,
+        "UseAssetDependencyDB": true,
+        "EnableSharePackRule": true,
+        "SingleReferencedPackAlone": true,
+        "EncryptionServicesClassName": "YooAsset.Editor.EncryptionNone",
+        "ManifestProcessServicesClassName": "YooAsset.Editor.ManifestEncryptorNone",
+        "ManifestRestoreServicesClassName": "YooAsset.Editor.ManifestDecryptorNone",
+        "FileNameStyle": 0,
+        "CompressOption": 2,
+        "DisableWriteTypeTree": false,
+        "IgnoreTypeTreeChanges": false,
+        "ReplaceAssetPathWithAddress": false,
+        "WriteLinkXML": true,
+        "CacheServerHost": "",
+        "CacheServerPort": 0,
+        "BuiltinShadersBundleName": "hotcontent_unityshaders.bundle",
+        "MonoScriptsBundleName": "",
+        "AssetFileTotalCount": 3,
+        "MainAssetTotalCount": 3,
+        "AllBundleTotalCount": 3,
+        "AllBundleTotalSize": 81054,
+        "EncryptedBundleTotalCount": 0,
+        "EncryptedBundleTotalSize": 0
+    },
+    "AssetInfos": [
+        {
+            "Address": "hot/feedback",
+            "AssetPath": "Assets/HotContent/Audio/feedback.mp3",
+            "AssetGuid": "8189051bc943d0e47b4a0644eece30ac",
+            "AssetTags": [],
+            "MainBundleName": "hotcontent_assets_hotcontent_audio_feedback.bundle",
+            "MainBundleSize": 77778,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "hot/vending_config",
+            "AssetPath": "Assets/HotContent/Config/vending.json",
+            "AssetGuid": "d4fa8587168c6c14fbe4a4db67495141",
+            "AssetTags": [],
+            "MainBundleName": "hotcontent_assets_hotcontent_config_vending.bundle",
+            "MainBundleSize": 1469,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "hot/vending",
+            "AssetPath": "Assets/HotContent/Lua/vending.lua.txt",
+            "AssetGuid": "d87d3a9f625b2074894a8339c7c61787",
+            "AssetTags": [],
+            "MainBundleName": "hotcontent_assets_hotcontent_lua_vending_lua.bundle",
+            "MainBundleSize": 1807,
+            "DependAssets": [],
+            "DependBundles": []
+        }
+    ],
+    "BundleInfos": [
+        {
+            "BundleName": "hotcontent_assets_hotcontent_audio_feedback.bundle",
+            "FileName": "8f080fcb32f5a81f3fb8a6846010b130.bundle",
+            "FileHash": "8f080fcb32f5a81f3fb8a6846010b130",
+            "FileCrc": 2692388736,
+            "FileSize": 77778,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/HotContent/Audio/feedback.mp3",
+                    "AssetGUID": "8189051bc943d0e47b4a0644eece30ac"
+                }
+            ]
+        },
+        {
+            "BundleName": "hotcontent_assets_hotcontent_config_vending.bundle",
+            "FileName": "726b216ac7185335ec80d43e413a3867.bundle",
+            "FileHash": "726b216ac7185335ec80d43e413a3867",
+            "FileCrc": 3313483696,
+            "FileSize": 1469,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/HotContent/Config/vending.json",
+                    "AssetGUID": "d4fa8587168c6c14fbe4a4db67495141"
+                }
+            ]
+        },
+        {
+            "BundleName": "hotcontent_assets_hotcontent_lua_vending_lua.bundle",
+            "FileName": "059ba6749d2a43278aaeea9ee79176bb.bundle",
+            "FileHash": "059ba6749d2a43278aaeea9ee79176bb",
+            "FileCrc": 4272523983,
+            "FileSize": 1807,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/HotContent/Lua/vending.lua.txt",
+                    "AssetGUID": "d87d3a9f625b2074894a8339c7c61787"
+                }
+            ]
+        }
+    ],
+    "IndependentAssets": []
+}

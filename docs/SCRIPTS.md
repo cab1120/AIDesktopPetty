@@ -1,6 +1,6 @@
 # 逐文件脚本索引
 
-核对日期：2026-10-05；代码基线 Git fbe7f08。共 143 份 C# 文件，范围是 Assets/Scripts 与 Assets/Dev/SakuraWeather；不逐项解释 Unity Package 或外部美术包自带代码。文件链接相对本目录，方法签名以源码为准。
+核对日期：2026-10-28；代码基线 Git fca770f。共 162 份 C# 文件，范围是 Assets/Scripts 与 Assets/Dev/SakuraWeather；不逐项解释 Unity Package 或外部美术包自带代码。文件链接相对本目录，方法签名以源码为准。
 
 先读 [架构](ARCHITECTURE.md)理解数据流，再用本表定位；具体接口在 [API_EVENTS.md](API_EVENTS.md)，后续任务拆分在 [IMPLEMENTATION_GUIDE.md](IMPLEMENTATION_GUIDE.md)。
 
@@ -10,6 +10,35 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 
 旧 IrohaPromptBuilder 未发现当前主链直接调用；IrohaPromptJsonExporter 未发现自动调用，调用会覆盖默认文件。情绪名称键与原文日志缺口见 [架构 E01–E04](ARCHITECTURE.md)，不要把本表的职责描述理解为全链已满足所有不变量。
 
+## M2 欢迎、角色、POI 与动作
+
+本阶段新增 19 份脚本；运行链路、场景接线与验证边界见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。3DScene 已挂欢迎、Experience、角色、三个 POI 和动作/反馈组件；WorldActionDebugInput 已启用且 standaloneTestMode=0，欢迎调试组件禁用，WorldPOIDebugInput 未挂载。调试键只在 Editor/Development 工作。
+
+| 文件 | 含义、调用关系与限制 |
+| --- | --- |
+| [Application/World/Presentation/IWorldExperienceStarter.cs](<../Assets/Scripts/Application/World/Presentation/IWorldExperienceStarter.cs>) | 在世界表现已激活后启动可选体验，避免协调器硬编码樱町逻辑 |
+| [Art/Scenes/SakuramachiExperienceController.cs](<../Assets/Scripts/Art/Scenes/SakuramachiExperienceController.cs>) | 管理 Intro/Interactive 门槛和停用顺序，将体验寿命挂到 WorldScope |
+| [Presentation/World/WelcomeSequenceController.cs](<../Assets/Scripts/Presentation/World/WelcomeSequenceController.cs>) | 欢迎 Timeline、相机快照/恢复、跳过与中断结果；列车时间独立 |
+| [Character/World/CharacterFacade.cs](<../Assets/Scripts/Character/World/CharacterFacade.cs>) | 角色激活、移动、取消与停用入口，串联导航、朝向与动画 |
+| [Character/World/CharacterNavigator.cs](<../Assets/Scripts/Character/World/CharacterNavigator.cs>) | NavMesh 采样、完整路径、超时/到达/取消与短距离速度调整 |
+| [Character/World/CharacterMoveStatus.cs](<../Assets/Scripts/Character/World/CharacterMoveStatus.cs>) | 导航的 Success/Unreachable/Timeout/Cancelled 结果 |
+| [Character/World/CharacterLookController.cs](<../Assets/Scripts/Character/World/CharacterLookController.cs>) | 行走朝向、原地转向暂停、最终角度对齐与 Agent 旋转恢复 |
+| [Character/World/CharacterAnimationController.cs](<../Assets/Scripts/Character/World/CharacterAnimationController.cs>) | 移动/转身状态到 Animator 参数，停用复位 |
+| [Character/World/Interaction/WorldPOI.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOI.cs>) | 稳定 POI ID、站位、朝向和可用性契约 |
+| [Character/World/Interaction/WorldPOIRegistry.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOIRegistry.cs>) | 世界局部 POI 建索引、唯一性检查、查询与清空 |
+| [Application/World/Actions/WorldActionContracts.cs](<../Assets/Scripts/Application/World/Actions/WorldActionContracts.cs>) | 不可变请求与三态结果，动作白名单枚举 |
+| [Application/World/Actions/WorldActionQueue.cs](<../Assets/Scripts/Application/World/Actions/WorldActionQueue.cs>) | 有界 FIFO、去重、参数检查、超时、取消与终态分发 |
+| [Application/World/Actions/WorldActionExecutor.cs](<../Assets/Scripts/Application/World/Actions/WorldActionExecutor.cs>) | 执行五类本地动作；旧移动回调版本隔离，移动完成还等待最终朝向 |
+| [Application/World/Actions/VendingInteractionRunner.cs](<../Assets/Scripts/Application/World/Actions/VendingInteractionRunner.cs>) | 饮料机 Lua 宿主，校验命令与匹配结果，控制队列、反馈和取消 |
+| [Application/HotUpdate/LuaRuntimeService.cs](<../Assets/Scripts/Application/HotUpdate/LuaRuntimeService.cs>) | 桌面壳持有 LuaEnv，从本地 TextAsset 创建和释放 Lua A 模块 |
+| [Application/HotUpdate/VendingLuaFlow.cs](<../Assets/Scripts/Application/HotUpdate/VendingLuaFlow.cs>) | 将 Lua 模块的命令转换为 C# 数据，释放临时 xLua 引用 |
+| [Application/HotUpdate/WorldExperienceContext.cs](<../Assets/Scripts/Application/HotUpdate/WorldExperienceContext.cs>) | 将进入时的会话、世界实例和本地内容版本传入体验 |
+| [Application/World/Actions/VendingFeedback.cs](<../Assets/Scripts/Application/World/Actions/VendingFeedback.cs>) | 每台饮料机的音效与成功提示，不持有动作队列 |
+| [Application/World/Actions/WorldToastPresenter.cs](<../Assets/Scripts/Application/World/Actions/WorldToastPresenter.cs>) | 世界临时提示淡入/淡出和停用清理 |
+| [Test/World/WelcomeSequenceDebugInput.cs](<../Assets/Scripts/Test/World/WelcomeSequenceDebugInput.cs>) | Editor/Development 欢迎调试键；当前 3DScene 组件禁用 |
+| [Test/World/WorldPOIDebugInput.cs](<../Assets/Scripts/Test/World/WorldPOIDebugInput.cs>) | POI 导航调试入口；当前 3DScene 未挂载 |
+| [Test/World/WorldActionDebugInput.cs](<../Assets/Scripts/Test/World/WorldActionDebugInput.cs>) | Editor/Development 动作与饮料机键盘入口；正式世界 standaloneTestMode=0 |
+
 ## M1 世界生命周期、表现与验收
 
 职责与设计原因详见 [M1 移交](M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。以下 24 份脚本为本阶段新增；SkyboxRotator、SceneLoop 和应用日志的调整也分别反映在原索引。
@@ -18,7 +47,7 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 | --- | --- |
 | [Application/World/WorldState.cs](<../Assets/Scripts/Application/World/WorldState.cs>) | Desktop/Entering/Explore/Exiting；世界寿命与桌面 UI 布局状态分离 |
 | [Application/World/WorldScope.cs](<../Assets/Scripts/Application/World/WorldScope.cs>) | 一次进入的 InstanceId、Definition、ExitRequested、句柄、桌面快照、运行绑定与原 Active Scene；退出仍需知道自己拥有何物 |
-| [Application/World/WorldCoordinator.cs](<../Assets/Scripts/Application/World/WorldCoordinator.cs>) | 唯一进入/退出协调、状态迁移、过期结果处理、分阶段清理/重试与 StateChanged；UI 不直接加载场景 |
+| [Application/World/WorldCoordinator.cs](<../Assets/Scripts/Application/World/WorldCoordinator.cs>) | 唯一进入/退出协调、状态迁移、过期结果处理、分阶段清理/重试与 StateChanged；UI 不直接加载场景；M2 在 Explore 提交后经原 Scope validator 启动可选体验 |
 | [Application/World/WorldContentBindingsBehaviour.cs](<../Assets/Scripts/Application/World/WorldContentBindingsBehaviour.cs>) | 内容侧校验/激活/停用抽象；世界层不硬编码樱町内容 |
 | [Application/World/Definition/WorldDefinition.cs](<../Assets/Scripts/Application/World/Definition/WorldDefinition.cs>) | 静态 WorldId、展示名、完整 ScenePath 与配置校验；不存运行句柄 |
 | [Application/World/Definition/WorldCatalog.cs](<../Assets/Scripts/Application/World/Definition/WorldCatalog.cs>) | 世界配置集合与查询/校验；入口按 ID 选择世界 |
@@ -31,11 +60,11 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 | [Application/World/Presentation/DesktopPresentationSnapshot.cs](<../Assets/Scripts/Application/World/Presentation/DesktopPresentationSnapshot.cs>) | 进入前布局、窗口/显示器信息、相机/监听器及桌面行为启用状态；恢复实际进入前状态 |
 | [Application/World/Presentation/WorldPresentationProfile.cs](<../Assets/Scripts/Application/World/Presentation/WorldPresentationProfile.cs>) | 世界窗口尺寸和当前显示器居中配置；不把 UI Layout 当世界状态 |
 | [Application/World/Presentation/WorldPresentationController.cs](<../Assets/Scripts/Application/World/Presentation/WorldPresentationController.cs>) | Capture/Suspend/Bind/Activate/PrepareExit/Restore；统一窗口、输入、相机、音频控制权交接 |
-| [Application/World/Presentation/WorldRuntimeBindings.cs](<../Assets/Scripts/Application/World/Presentation/WorldRuntimeBindings.cs>) | 场景提供相机、监听器、输入行为与内容入口；Additive 加载初期避免自动抢控制权 |
+| [Application/World/Presentation/WorldRuntimeBindings.cs](<../Assets/Scripts/Application/World/Presentation/WorldRuntimeBindings.cs>) | 场景提供相机、监听器、输入行为与内容入口；Additive 加载初期避免自动抢控制权；M2 转发 TryBeginExperience |
 | [Application/World/Presentation/WorldRuntimeBindingsResolver.cs](<../Assets/Scripts/Application/World/Presentation/WorldRuntimeBindingsResolver.cs>) | 在目标 Scene 根对象中定位并验证绑定；不跨世界全局 Find |
 | [Application/World/Presentation/WorldEntryButton.cs](<../Assets/Scripts/Application/World/Presentation/WorldEntryButton.cs>) | 只请求进入，按世界状态切换按钮可用性；不持有资源 |
 | [Application/World/Presentation/WorldNavigationPanel.cs](<../Assets/Scripts/Application/World/Presentation/WorldNavigationPanel.cs>) | 世界返回导航及状态订阅/解绑；清理重试仍经协调器 |
-| [Art/Scenes/SakuramachiWorldBindings.cs](<../Assets/Scripts/Art/Scenes/SakuramachiWorldBindings.cs>) | 校验并接入 Loop、Director、SakuraWeather、Skybox；内容停用时停止音频/演出并恢复 |
+| [Art/Scenes/SakuramachiWorldBindings.cs](<../Assets/Scripts/Art/Scenes/SakuramachiWorldBindings.cs>) | 校验并接入 Loop、Director、SakuraWeather、Skybox；M2 实现 IWorldExperienceStarter 并在停用时停止 Experience；窗口/资源释放仍走协调器 |
 | [Test/World/ResourceServiceDebugHarness.cs](<../Assets/Scripts/Test/World/ResourceServiceDebugHarness.cs>) | 资源服务手动加载/释放验证入口；测试工具不作为业务所有者 |
 | [Test/World/WorldCoordinatorDebugHarness.cs](<../Assets/Scripts/Test/World/WorldCoordinatorDebugHarness.cs>) | 手动验证状态机、进入/退出与异常路径 |
 | [Test/World/FaultInjectingResourceService.cs](<../Assets/Scripts/Test/World/FaultInjectingResourceService.cs>) | 包装真实后端，注入加载/释放失败与完成延迟；证明失败路径不是靠运气执行 |

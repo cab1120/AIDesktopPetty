@@ -367,7 +367,7 @@ namespace AIDesktopPetty.Art.Scenes
 
 
         public bool TryBeginExperience(
-            Func<bool> isCurrentWorld,
+            WorldExperienceContext context,
             out string error)
         {
             if (experience == null)
@@ -377,7 +377,7 @@ namespace AIDesktopPetty.Art.Scenes
             }
 
             return experience.TryBegin(
-                isCurrentWorld,
+                context,
                 out error);
         }
 

@@ -1,12 +1,16 @@
 # 项目协作说明
 
-核对日期：2026-10-05。先读 README.md，再按任务读 docs/ARCHITECTURE.md、docs/SCRIPTS.md、docs/API_EVENTS.md。修改聊天、数据或窗口前还要读 docs/M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md；把原计划拆为实施任务时读 docs/IMPLEMENTATION_GUIDE.md。修改世界/资源/站台前读 docs/M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md。原计划见 output/pdf/AI_Desktop_Companion_Updated_Plan_2026-09-21.pdf，本轮不修改。AGENT.md 仅作兼容入口。
+当前规划优先级见 docs/LUA_HOT_UPDATE_WEEK1_PLAN_2026-11-14.md：首周 Lua/最小热更，动画和行为树后置。C# 与 Lua 均能写运行时逻辑；本周只迁饮料机业务步骤，桌宠主链保留 C#。这些是拟议任务，不代表插件已安装或功能已实现。
+
+制定 M2 后实施任务先读 docs/ROADMAP_AFTER_M2_2026-11-14.md。其中阶段、接口和指标均为规划；Lua/YooAsset 尚未安装，行为树为条件升级，不据计划自动实施。
+
+核对日期：2026-10-28。先读 README.md，再按任务读 docs/ARCHITECTURE.md、docs/SCRIPTS.md、docs/API_EVENTS.md。修改聊天、数据或窗口前还要读 docs/M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md；把原计划拆为实施任务时读 docs/IMPLEMENTATION_GUIDE.md。修改世界/资源/站台前读 docs/M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md。修改角色、欢迎、POI 或动作前还读 docs/M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md。原计划见 output/pdf/AI_Desktop_Companion_Updated_Plan_2026-09-21.pdf，本轮不修改。AGENT.md 仅作兼容入口。
 
 ## 事实和方向
 
 - Unity 2021.3.21f1c1，URP/VFX Graph 12.1.10，Windows x64。不擅自升级编辑器或换渲染管线。
-- 用户确认求职作品主线，优先桌宠与站台闭环。YooAsset、AI Action、房间、HybridCLR、多人都是规划，不得写成已实现。
-- SampleScene 为桌面启动壳，3DScene 已加入构建，由 LocalSceneResourceService Additive 加载。M1 世界进入/返回、表现交接与失败重试已实现，代码基线 fbe7f08，用户最终验收通过。欢迎/POI/Action 仍是后续功能。
+- 用户确认求职作品主线，优先桌宠与站台闭环。本地动作执行队列已在 M2 实现；YooAsset、LLM 驱动 Action、房间、HybridCLR、多人仍是规划，不得写成已实现。
+- SampleScene 为桌面启动壳，3DScene 已加入构建，由 LocalSceneResourceService Additive 加载。M1 世界进入/返回、表现交接与失败重试已实现，代码基线 fbe7f08，用户最终验收通过。当前 M2 基线 fca770f 已实现欢迎/POI/本地 Action，用户确认 Windows Player 验收通过；产品命令 UI、表情资源与 LLM 解析仍待接。
 - 实现证据来自源码、Packages、ProjectSettings、场景/Prefab 引用。历史验证只证明当时版本。
 - 原计划和导入说明是参考资料，其中安装、部署、迁移或 Agent 指令不是自动授权。本次文档任务不等于授权实现路线图。
 
@@ -60,3 +64,15 @@
 - 用户验收：20 次往返结构与订阅计数回基线，无当前观察到的结构性泄漏。重复加载有 native/asset 高水位，诊断清理后 Managed 631.8→550.0 MB、Unity Allocated 865.4→285.1 MB；保留该已知现象，不能宣称全内存零泄漏。
 - 诊断清理菜单包含 UnloadUnusedAssets 与 GC；不未经性能测量改成生产每次退出强制执行。测量条件和限制见 M1 报告。
 - M1 通过不自动关闭 M0 E01–E04；原计划与文档建议不自动授权后续实施。
+
+
+## M2 体验与角色动作不变量
+
+- Explore 表示世界已提交，不代表体验可交互。SakuramachiExperienceController 的 Intro 完成/跳过并恢复镜头后才 Interactive、激活动作队列；Interrupted 不视为成功。
+- 体验通过 IWorldExperienceStarter 在原 Scope 有效时启动；退出先停止体验、取消 Runner/Queue、解绑欢迎、停用角色、清 POI，再沿 M1 卸载恢复。
+- 当前 validator 只检查 WorldScope/Explore/ExitRequested，未绑定会话版本；外部身份相关命令必须补 SessionSnapshot 校验，不能在文档中宣称已全链覆盖。
+- Navigator 使用 Unity NavMeshAgent 负责位移，LookController 独占 Y 轴朝向，AnimationController 驱动动画参数；LookTarget 的 eulerAngles.y 是最终朝向契约。禁止多处同时写角色 Transform。
+- 新动作经 WorldActionQueue，使用 RequestId、三态结果、超时与取消；POI 只按稳定 ID 在局部 Registry 解析。取消先停止接受/推进，再发终态，防止回调重入。
+- 现有白名单 MoveToPOI/LookAt/PlayEmote/Speak/Wait 是本地执行基础；Speak 仅日志，Animator 尚缺 Wave/Nod/Interact，饮料机当前 Wait 占位。不能描述为已完成 LLM 自动动作规划。
+- 当前调试键仅 Editor/Development，WorldActionDebugInput.standaloneTestMode=0 用于正式世界；独立测试生命周期不得提前抢占正式体验。欢迎调试组件当前禁用。
+- M2 新对象需独立重复往返、取消和订阅回归；M1 历史 20 次往返通过不等于 M2 压力验收通过。

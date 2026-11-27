@@ -1,343 +1,371 @@
-
 using System;
-using System.Collections.Generic;
+using AIDesktopPetty.Application.World;
 using UnityEngine;
 
 public sealed class VendingInteractionRunner : MonoBehaviour
 {
-    [Header("系统引用")]
     [SerializeField] private WorldActionQueue queue;
     [SerializeField] private WorldPOIRegistry registry;
+    [SerializeField] private string homePoiId = "sakuramachi.home";
 
-    [Header("交互配置")]
-    [SerializeField] private string homePoiId =
-        "sakuramachi.home";
+    private const string Red = "sakuramachi.vending.red";
+    private const string White = "sakuramachi.vending.white";
+    private const int MaxCommands = 8;
 
-    [SerializeField] private bool hasInteractAnimation;
-    [SerializeField] private float interactDuration = 1.2f;
-    
-    [Header("交互完成后的停留")]
-    [SerializeField, Range(0f, 10f)]
-    private float afterInteractionStaySeconds = 2.8f;
+    private WorldExperienceContext context;
+    private VendingLuaFlow flow;
+    private WorldActionRequest pending;
+    private VendingFeedback feedback;
+    private string targetId;
 
-    private readonly Queue<WorldActionRequest> steps =
-        new Queue<WorldActionRequest>();
+    private int commandCount;
+    private float deadline;
+    private bool arrived;
+    private bool interacted;
+    private bool feedbackPlayed;
+    private bool stayed;
+    private bool returnedHome;
+    private bool closing;
 
-    private WorldActionRequest activeStep;
-    private bool running;
+    public bool IsRunning => flow != null;
 
-    // 当前交互的饮料机反馈组件
-    private VendingFeedback activeFeedback;
-
-    // 用于识别真正完成交互的动作
-    private string interactRequestId;
-
-    public bool IsRunning => running;
-
-    private void OnEnable()
+    public void Bind(WorldExperienceContext newContext)
     {
-        if (queue != null)
-            queue.ActionFinished += OnActionFinished;
+        Cancel();
+        context = newContext;
     }
 
-    // =====================================================
-    // 启动交互
-    // =====================================================
-
-    public bool TryStart(
-        string vendingPoiId,
-        out string error)
+    public void Unbind()
     {
-        if (running)
+        Cancel();
+        context = null;
+    }
+
+    public bool TryStart(string vendingPoiId, out string error)
+    {
+        if (closing || IsRunning || !CanAdvance() || queue.IsBusy)
         {
-            error = "已有交互正在执行";
+            error = "饮料机交互当前不可用，或动作队列正忙";
             return false;
         }
 
-        if (queue == null ||
-            registry == null ||
-            !queue.IsAccepting ||
-            queue.IsBusy)
+        VendingContentConfig config = context.Lua.Config;
+        if (config == null || homePoiId != config.homePoiId)
         {
-            error = "动作队列尚未就绪或正忙";
+            error = "场景 Home POI 与当前内容包配置不一致";
             return false;
         }
-
-        // 1. 验证饮料机 POI
-        if (!registry.TryGet(
-                vendingPoiId,
-                out WorldPOI vendingPoi,
-                out error))
-        {
-            return false;
-        }
-
-        // 2. 验证 HomePOI
-        if (!registry.TryGet(
-                homePoiId,
-                out _,
-                out error))
-        {
-            return false;
-        }
-
-        // 3. 取得饮料机对应的反馈组件
-        VendingFeedback feedback =
-            vendingPoi.GetComponent<VendingFeedback>();
-
-        if (feedback == null || !feedback.isActiveAndEnabled)
-        {
-            error =
-                $"饮料机 {vendingPoiId} 缺少有效的 VendingFeedback";
-            return false;
-        }
-
-        activeFeedback = feedback;
-
-        // 4. 清理上次残留的流程数据
-        steps.Clear();
-        activeStep = null;
-        interactRequestId = null;
-
-        // =================================================
-        // Step 1: 移动到饮料机
-        // 当前 MoveToPOI 已包含最终朝向对齐
-        // =================================================
-
-        steps.Enqueue(new WorldActionRequest(
-            WorldActionKind.MoveToPOI,
-            poiId: vendingPoiId,
-            timeoutSeconds: 15f));
-
-        // =================================================
-        // Step 2: 执行交互动作
-        // =================================================
-
-        WorldActionRequest interactionRequest;
-
-        if (hasInteractAnimation)
-        {
-            interactionRequest = new WorldActionRequest(
-                WorldActionKind.PlayEmote,
-                parameter: "Interact",
-                durationSeconds: interactDuration,
-                timeoutSeconds: interactDuration + 2f);
-        }
+        
+        string selected = vendingPoiId?.Trim();
+        
+        if (string.Equals(selected, Red, StringComparison.OrdinalIgnoreCase))
+            selected = Red;
+        else if (string.Equals(selected, White, StringComparison.OrdinalIgnoreCase))
+            selected = White;
         else
         {
-            // 暂时没有交互动画时使用 Wait 占位
-            interactionRequest = new WorldActionRequest(
-                WorldActionKind.Wait,
-                durationSeconds: 0.7f,
-                timeoutSeconds: 2f);
-        }
-
-        // 记录交互动作的唯一 ID
-        // 后续只在这条动作成功时触发反馈
-        interactRequestId = interactionRequest.RequestId;
-
-        steps.Enqueue(interactionRequest);
-
-        // =================================================
-        // Step 3: 交互完成后原地停留
-        // 等待期间音效与右上角字幕可以正常播放
-        // =================================================
-
-        if (afterInteractionStaySeconds > 0f)
-        {
-            steps.Enqueue(new WorldActionRequest(
-                WorldActionKind.Wait,
-                durationSeconds: afterInteractionStaySeconds,
-                timeoutSeconds: afterInteractionStaySeconds + 1f));
-        }
-
-        // =================================================
-        // Step 4: 返回 Home
-        // =================================================
-
-        steps.Enqueue(new WorldActionRequest(
-            WorldActionKind.MoveToPOI,
-            poiId: homePoiId,
-            timeoutSeconds: 15f));
-
-
-        running = true;
-
-        // 只提交第一条动作
-        // 后续动作由 ActionFinished 逐个触发
-        return SubmitNext(out error);
-    }
-
-    // =====================================================
-    // 提交下一步
-    // =====================================================
-
-    private bool SubmitNext(out string error)
-    {
-        error = null;
-
-        if (!running)
-        {
-            error = "当前交互流程未运行";
+            error = "未知饮料机 POI";
             return false;
         }
 
-        // 全部动作执行完毕
-        if (steps.Count == 0)
+        if (string.Equals(selected, homePoiId?.Trim(), StringComparison.OrdinalIgnoreCase))
         {
-            Finish("交互全部完成");
+            error = "Home 和饮料机必须是不同的 POI";
+            return false;
+        }
+
+        if (!registry.TryGet(selected, out WorldPOI poi, out error) ||
+            !registry.TryGet(homePoiId, out _, out error))
+            return false;
+
+        VendingFeedback selectedFeedback = poi.GetComponent<VendingFeedback>();
+        if (selectedFeedback == null || !selectedFeedback.isActiveAndEnabled)
+        {
+            error = "饮料机反馈组件不可用";
+            return false;
+        }
+
+        try
+        {
+            flow = context.Lua.OpenVendingFlow();
+            feedback = selectedFeedback;
+            targetId = selected;
+            commandCount = 0;
+            deadline = Time.realtimeSinceStartup + 60f;
+            arrived = interacted = feedbackPlayed = stayed = returnedHome = false;
+
+            queue.ActionFinished += OnActionFinished;
+            ApplyCommands(flow.Start(targetId, homePoiId, config));
+
+            if (!IsRunning || pending == null)
+            {
+                error = "Lua 没有成功提交首条动作";
+                End(WorldActionStatus.Failure, error, abort: true);
+                return false;
+            }
+
+            error = null;
             return true;
         }
-
-        activeStep = steps.Dequeue();
-        Debug.Log(
-            $"[Vending] 准备提交动作：" +
-            $"Kind={activeStep.Kind}, " +
-            $"POI={activeStep.POIId}, " +
-            $"Duration={activeStep.DurationSeconds:F2}, " +
-            $"剩余步骤={steps.Count}");
-
-        if (!queue.TryEnqueue(
-                activeStep,
-                out error))
+        catch (Exception exception)
         {
-            string reason = error;
-            Finish("提交动作失败：" + reason);
+            error = exception.Message;
+            Fail(exception);
             return false;
         }
-
-        return true;
     }
 
-    // =====================================================
-    // 动作完成事件
-    // =====================================================
+    private bool CanAdvance()
+    {
+        return isActiveAndEnabled &&
+               context != null && context.IsCurrent &&
+               queue != null && queue.isActiveAndEnabled && queue.IsAccepting &&
+               registry != null && registry.isActiveAndEnabled;
+    }
+
+    private void Update()
+    {
+        if (!IsRunning)
+            return;
+
+        if (!CanAdvance())
+            Cancel();
+        else if (Time.realtimeSinceStartup >= deadline)
+            End(WorldActionStatus.Failure, "交互超时", abort: true);
+    }
 
     private void OnActionFinished(
-        WorldActionRequest request,
-        WorldActionResult result)
+        WorldActionRequest request, WorldActionResult result)
     {
-        // 已经取消、结束或没有当前动作
-        if (!running || activeStep == null)
+        if (!IsRunning || pending == null || request == null || result == null ||
+            request.RequestId != pending.RequestId ||
+            result.RequestId != pending.RequestId)
             return;
 
-        if (request == null || result == null)
-            return;
+        pending = null;
 
-        // 只处理本流程当前提交的动作
-        if (request.RequestId != activeStep.RequestId)
-            return;
-
-        activeStep = null;
-        Debug.Log(
-            $"[Vending] 动作完成：" +
-            $"Kind={request.Kind}, " +
-            $"Status={result.Status}, " +
-            $"Detail={result.Detail}, " +
-            $"剩余步骤={steps.Count}");
-
-        // =================================================
-        // 1. 失败或取消：立即终止流程
-        // =================================================
-
-        if (result.Status != WorldActionStatus.Success)
+        if (!CanAdvance() || result.Status == WorldActionStatus.Cancelled)
         {
-            Finish(
-                $"动作 {request.Kind} 未成功：" +
-                $"{result.Status} / {result.Detail}");
-
+            Cancel();
             return;
         }
 
-        // =================================================
-        // 2. 判断是否刚刚完成了饮料机交互
-        // =================================================
-
-        if (request.RequestId == interactRequestId)
+        try
         {
-            // 清空 ID，防止重复触发
-            interactRequestId = null;
-
-            // 当前交互真正成功后才播放音效和提示
-            try
+            if (result.Status == WorldActionStatus.Success)
             {
-                if (activeFeedback != null &&
-                    activeFeedback.isActiveAndEnabled)
+                if (request.Kind == WorldActionKind.MoveToPOI)
                 {
-                    activeFeedback.PlaySuccess();
+                    if (request.POIId == targetId)
+                        arrived = true;
+                    else if (request.POIId == homePoiId)
+                        returnedHome = true;
+                }
+                else if (request.Kind == WorldActionKind.Wait)
+                {
+                    if (request.Parameter == "interact")
+                        interacted = true;
+                    else if (request.Parameter == "stay")
+                        stayed = true;
                 }
             }
-            catch (Exception e)
-            {
-                // 表现层异常不能阻塞 ActionQueue
-                Debug.LogException(e);
-            }
+
+            Debug.Log(
+                $"[VendingLua] {request.RequestId} -> {result.Status}: {result.Detail}",
+                this);
+            ApplyCommands(flow.OnResult(result.Status));
         }
-
-        // =================================================
-        // 3. 继续执行下一步
-        // =================================================
-
-        if (!SubmitNext(out string error))
+        catch (Exception exception)
         {
-            Debug.LogWarning(
-                "[Vending] 无法继续执行：" + error);
+            Fail(exception);
         }
     }
 
-    // =====================================================
-    // 主动取消
-    // =====================================================
+    private void ApplyCommands(VendingLuaFlow.Command command)
+    {
+        // 只有同步完成的 Feedback 可以在本次调用里继续推进。
+        while (IsRunning)
+        {
+            if (!CanAdvance())
+            {
+                Cancel();
+                return;
+            }
+
+            if (Time.realtimeSinceStartup >= deadline || ++commandCount > MaxCommands)
+                throw new InvalidOperationException("超过交互时间或命令数量上限");
+
+            Debug.Log($"[VendingLua] #{commandCount} {command.Kind}", this);
+
+            switch (command.Kind)
+            {
+                case "MoveToPOI":
+                    EnqueueMove(command.PoiId);
+                    return;
+
+                case "Wait":
+                    EnqueueWait(command.Purpose, command.Seconds);
+                    return;
+
+                case "Feedback":
+                    PlayFeedback();
+                    if (!IsRunning)
+                        return;
+                    if (!CanAdvance())
+                    {
+                        Cancel();
+                        return;
+                    }
+                    command = flow.OnResult(WorldActionStatus.Success);
+                    break;
+
+                case "Complete":
+                    Complete(command.Status);
+                    return;
+
+                default:
+                    throw new InvalidOperationException("未知 Lua 命令：" + command.Kind);
+            }
+        }
+    }
+
+    private void EnqueueMove(string poiId)
+    {
+        bool canApproach = poiId == targetId && !arrived;
+        bool canReturn = poiId == homePoiId && stayed && !returnedHome;
+        if (!canApproach && !canReturn)
+            throw new InvalidOperationException("当前不允许前往该 POI");
+
+        if (!registry.TryGet(poiId, out _, out string error))
+            throw new InvalidOperationException(error);
+
+        Enqueue(new WorldActionRequest(
+            WorldActionKind.MoveToPOI, poiId: poiId, timeoutSeconds: 15f));
+    }
+
+    private void EnqueueWait(string purpose, double seconds)
+    {
+        if (double.IsNaN(seconds) || double.IsInfinity(seconds) ||
+            seconds < 0d || seconds > 10d)
+            throw new InvalidOperationException("等待时长超出允许范围");
+
+        bool canInteract = purpose == "interact" && arrived && !interacted && seconds > 0d;
+        bool canStay = purpose == "stay" && feedbackPlayed && !stayed;
+        if (!canInteract && !canStay)
+            throw new InvalidOperationException("当前不允许执行该等待");
+
+        float duration = (float)seconds;
+        float timeout = canInteract ? Mathf.Max(2f, duration + 1f) : duration + 1f;
+
+        Enqueue(new WorldActionRequest(
+            WorldActionKind.Wait,
+            parameter: purpose,
+            durationSeconds: duration,
+            timeoutSeconds: timeout));
+    }
+
+    private void Enqueue(WorldActionRequest request)
+    {
+        if (pending != null)
+            throw new InvalidOperationException("已有待完成的饮料机动作");
+
+        if (!queue.TryEnqueue(request, out string error))
+            throw new InvalidOperationException(error);
+
+        pending = request;
+    }
+
+    private void PlayFeedback()
+    {
+        if (!interacted || feedbackPlayed ||
+            feedback == null || !feedback.isActiveAndEnabled)
+            throw new InvalidOperationException("当前不能播放饮料机反馈");
+
+        feedbackPlayed = true;
+        
+        LuaRuntimeService runtime = context.Lua;
+        feedback.PlaySuccess(
+            runtime.FeedbackClip,
+            runtime.Config.MessageFor(targetId));
+    }
+
+    private void Complete(string status)
+    {
+        switch (status)
+        {
+            case "Success" when returnedHome:
+                End(WorldActionStatus.Success, "已返回 Home", abort: false);
+                return;
+            case "Failure":
+                End(WorldActionStatus.Failure, "Lua A 结束失败流程", abort: false);
+                return;
+            case "Cancelled":
+                Cancel();
+                return;
+            default:
+                throw new InvalidOperationException("Lua 声明了非法的流程终态");
+        }
+    }
 
     public void Cancel()
     {
-        if (!running)
+        End(WorldActionStatus.Cancelled, "交互已取消", abort: true);
+    }
+
+    private void Fail(Exception exception)
+    {
+        Debug.LogException(exception, this);
+        End(WorldActionStatus.Failure, exception.Message, abort: true);
+    }
+
+    private void End(WorldActionStatus status, string detail, bool abort)
+    {
+        if (!IsRunning || closing)
             return;
 
-        // 必须先关闭流程
-        // 防止 CancelAll 发出的事件导致继续提交动作
-        running = false;
+        closing = true;
+        VendingLuaFlow oldFlow = flow;
+        LuaRuntimeService runtime = context?.Lua;
+        bool ownsPendingAction = pending != null;
 
-        ClearInteractionState();
+        // CancelAll 会同步触发 ActionFinished，先关闭推进再取消。
+        flow = null;
+        pending = null;
+        if (queue != null)
+            queue.ActionFinished -= OnActionFinished;
 
-        // 当前 Runner 独占队列
-        // 取消当前与所有等待中的动作
-        queue?.CancelAll();
-
-        Debug.Log("[Vending] 交互已取消");
-    }
-
-    // =====================================================
-    // 正常结束或失败中止
-    // =====================================================
-
-    private void Finish(string message)
-    {
-        running = false;
-
-        ClearInteractionState();
-
-        Debug.Log("[Vending] " + message);
-    }
-
-    // =====================================================
-    // 统一清理交互状态
-    // =====================================================
-
-    private void ClearInteractionState()
-    {
-        activeStep = null;
-        steps.Clear();
-
-        activeFeedback = null;
-        interactRequestId = null;
+        try
+        {
+            if (abort && ownsPendingAction && queue != null)
+                queue.CancelAll();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception, this);
+        }
+        finally
+        {
+            try
+            {
+                if (runtime != null)
+                    runtime.CloseVendingFlow(oldFlow, abort);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
+            finally
+            {
+                targetId = null;
+                feedback = null;
+                closing = false;
+                Debug.Log($"[VendingLua] End: {status} | {detail}", this);
+            }
+        }
     }
 
     private void OnDisable()
     {
-        if (queue != null)
-            queue.ActionFinished -= OnActionFinished;
-
-        Cancel();
+        Unbind();
     }
 }

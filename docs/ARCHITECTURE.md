@@ -1,6 +1,6 @@
 # 架构、数据流与当前扩展边界
 
-核对日期：2026-10-05，代码基线 Git fbe7f08。本文件描述当前代码，建议接口另行标注。[逐脚本索引](SCRIPTS.md)、[现有接口](API_EVENTS.md)、[M0 验收](M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md)、[实现指南](IMPLEMENTATION_GUIDE.md)分别提供定位、契约、证据和拆任务方法。
+核对日期：2026-10-28，代码基线 Git fca770f。本文件描述当前代码，建议接口另行标注。[逐脚本索引](SCRIPTS.md)、[现有接口](API_EVENTS.md)、[M0 验收](M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md)、[M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)、[实现指南](IMPLEMENTATION_GUIDE.md)分别提供定位、契约、证据和拆任务方法。
 
 ## 运行入口与场景
 
@@ -102,12 +102,30 @@ AppLogService 从 2026-10-04 恢复旧 AIChat.RunLog 格式：本地时间、类
 
 ## 已实现的 M1 世界/资源结构
 
-常驻桌面壳 + Additive 世界已接通。WorldCoordinator 拥有 Desktop/Entering/Explore/Exiting 状态；WorldDefinition/WorldCatalog 描述静态世界，WorldScope.InstanceId 描述一次运行。IResourceService 隔离加载后端，当前 LocalSceneResourceService 使用 Build Settings 中的完整路径，WorldResourceServiceBehaviour 供 Inspector 绑定。IWorldService、ActionQueue 仍不存在。
+常驻桌面壳 + Additive 世界已接通。WorldCoordinator 拥有 Desktop/Entering/Explore/Exiting 状态；WorldDefinition/WorldCatalog 描述静态世界，WorldScope.InstanceId 描述一次运行。IResourceService 隔离加载后端，当前 LocalSceneResourceService 使用 Build Settings 中的完整路径，WorldResourceServiceBehaviour 供 Inspector 绑定。IWorldService 仍不存在；M2 已实现独立的本地 WorldActionQueue。
 
 进入先校验与捕获 DesktopPresentationSnapshot，再暂停主动气泡/窗口行为并加载。成功后解析目标 Scene 的 WorldRuntimeBindings，设置 Active Scene，交接相机、AudioListener、输入、窗口和内容。请求时的 Scope 在异步提交前核对；加载中退出是逻辑取消，不能假装 Unity LoadSceneAsync 已停止，得到的资源仍应释放。
 
 退出依次停用内容与控制权、恢复 Active Scene、释放场景句柄、恢复桌面。释放或恢复失败留在 Exiting，下一次 RequestExit 可重试；句柄已释放后仍要继续恢复桌面。清理成功前禁止新进入，不清 Scope 或伪报 Desktop。世界边界不替代会话边界：普通聊天仍由 ConversationService 所有，暂停主动气泡不是取消全部聊天。
 
-SakuramachiWorldBindings 组织 Loop/Director/SakuraWeather/Skybox；SkyboxRotator 显式激活与恢复全局天空。列车时序仍为 0/3/5/10/20/23/25/35/45/180 秒；欢迎只写角色/相机且跳过不改列车时间。业务阶段事件与 Action 执行器待新增。
+SakuramachiWorldBindings 组织 Loop/Director/SakuraWeather/Skybox 和 M2 Experience；SkyboxRotator 显式激活与恢复全局天空。列车时序仍为 0/3/5/10/20/23/25/35/45/180 秒。M2 欢迎镜头与列车独立；业务级列车阶段事件仍待新增，本地 Action 执行器已有。
 
 **M1 用户最终验收通过**：20 次往返的结构和订阅计数回基线；重复加载的 native/asset 高水位在诊断清理后明显回落，作为可回收资源 retention 的已知现象记录，不据此证明全类型内存零泄漏。完整数值、测量口径、逐文件职责和扩展准则见 [M1 移交报告](M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。M0 E01–E04 保持独立待处理状态。
+
+## M2 世界内体验与动作
+
+Explore 提交后，Coordinator 再次验证原 Scope，经 RuntimeBindings → IWorldExperienceStarter → SakuramachiWorldBindings 启动 Experience。加载四态与体验的 Inactive/Intro/Interactive/Stopping 分开；欢迎 Completed/Skipped 且镜头恢复后才激活队列，Interrupted 不开放普通命令。世界退出先 StopExperience，再走 M1 清理链。
+
+| 组件 | 所有的状态与释放 |
+| --- | --- |
+| SakuramachiExperienceController | 欢迎、角色、POI 与动作开放；停用先关闭阶段，再取消 Runner/Queue、解绑欢迎、停角色、清 Registry |
+| WelcomeSequenceController | 相机位置/旋转/FOV 快照，独立 Pose/Timeline，回镜头协程；世界退出 Abort 不发送成功 |
+| CharacterFacade / Navigator | 角色激活与单条 NavMeshAgent 移动；路径/采样/到达/不可达/超时/取消，停用停止并禁用 Agent |
+| CharacterLookController / AnimationController | 独占 Y 轴旋转，转向暂停/恢复导航；映射 Speed/IsTurning/TurnDirection，停用复位 |
+| WorldPOI / Registry | 世界局部稳定 ID 到 StandPoint/LookTarget 映射，重复 ID 拒绝，停用清索引；LookTarget 读取 Y 角 |
+| WorldActionQueue / Executor | 有界 FIFO、RequestId/重复移动去重、超时/取消、三态终结；旧移动回调用 operationVersion 拒绝 |
+| VendingInteractionRunner / Feedback / Toast | 逐条提交移动、交互、停留、返回；只有匹配请求成功才反馈并推进，取消先关闭流程 |
+
+M2 validator 当前只校验 WorldScope、Explore 与 ExitRequested，尚未包含会话版本。WorldActionRequest 也未承载 SessionSnapshot；接 LLM/用户身份相关动作时必须补足，不能直接沿用为完整身份协议。Speak 仅日志，PlayEmote 白名单存在但当前 Animator 未提供 Wave/Nod/Interact，饮料机用 Wait 占位。调试键只在 Editor/Development 中执行，普通 Release 命令入口待接。
+
+M2 源码和场景已核对，用户确认 Windows Player 验收通过；本次未独立重跑，具体矩阵与 M2 压力采样未另提供。欢迎异常中断的恢复 UI、表情资源、动作参数有限数值校验（PlayEmote Duration 的 NaN）、新增对象压力回归见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。本次只记录，不改功能代码。

@@ -5342,6 +5342,7 @@ GameObject:
   - component: {fileID: 1379137606}
   - component: {fileID: 1379137610}
   - component: {fileID: 1379137609}
+  - component: {fileID: 1379137611}
   m_Layer: 0
   m_Name: WorldCoordinator
   m_TagString: Untagged
@@ -5379,6 +5380,7 @@ MonoBehaviour:
   worldCatalog: {fileID: 11400000, guid: 13efebc536e4c1e4387dcf8c17f15d2f, type: 2}
   resourceService: {fileID: 1379137610}
   presentationController: {fileID: 1379137609}
+  luaRuntime: {fileID: 1379137611}
 --- !u!114 &1379137609
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5414,6 +5416,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6022ffb0172b0f849ba8a42efb7aede9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1379137611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379137604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 501687e425de08846b6823200b15f8a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vendingScript: {fileID: 0}
 --- !u!1 &1433018065
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,32 +1,25 @@
+using System;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public sealed class VendingFeedback : MonoBehaviour
 {
-    [Header("声音")]
     [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip successSound;
 
     [Range(0f, 1f)]
     [SerializeField] private float soundVolume = 0.8f;
 
-    [Header("右上角提示")]
     [SerializeField] private WorldToastPresenter toast;
 
-    [SerializeField, TextArea(1, 3)]
-    private string successMessage =
-        "叮！饮料已经准备好了。";
-
-    public void PlaySuccess()
+    public void PlaySuccess(AudioClip clip, string message)
     {
-        if (audioSource != null &&
-            successSound != null)
-        {
-            audioSource.PlayOneShot(
-                successSound, soundVolume);
-        }
+        if (audioSource == null || toast == null)
+            throw new InvalidOperationException("饮料机缺少 AudioSource 或 Toast");
 
-        if (toast != null)
-            toast.Show(successMessage);
+        if (clip == null || string.IsNullOrWhiteSpace(message))
+            throw new InvalidOperationException("活动内容包缺少饮料机反馈");
+
+        audioSource.PlayOneShot(clip, soundVolume);
+        toast.Show(message);
     }
 }

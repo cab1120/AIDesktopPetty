@@ -1,0 +1,57 @@
+return function()
+    local M = { apiVersion = 1 }
+    local phase = "idle"
+    local context
+
+    local function complete(status)
+        phase = "done"
+        context = nil
+        return { kind = "Complete", status = status }
+    end
+
+    function M.Start(input)
+        assert(phase == "idle", "flow already started")
+        context = input
+        phase = "approach"
+        return { kind = "MoveToPOI", poiId = context.vendingId }
+    end
+
+    function M.OnResult(result)
+        if result.status ~= "Success" then
+            return complete(result.status)
+        end
+
+        if phase == "approach" then
+            phase = "interact"
+            return {
+                kind = "Wait",
+                purpose = "interact",
+                seconds = context.interactSeconds
+            }
+        elseif phase == "interact" then
+            phase = "feedback"
+            return { kind = "Feedback" }
+        elseif phase == "feedback" then
+            phase = "stay"
+            return {
+                kind = "Wait",
+                purpose = "stay",
+                seconds = context.staySeconds
+            }
+        elseif phase == "stay" then
+            phase = "return_home"
+            return { kind = "MoveToPOI", poiId = context.homeId }
+        elseif phase == "return_home" then
+            return complete("Success")
+        end
+
+        error("unexpected vending phase: " .. phase)
+    end
+
+    function M.Cancel()
+        phase = "done"
+        context = nil
+    end
+
+    return M
+end

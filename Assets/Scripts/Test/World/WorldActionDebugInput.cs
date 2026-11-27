@@ -351,10 +351,6 @@ public sealed class WorldActionDebugInput : MonoBehaviour
             // 先阻止交互流程提交后续动作
             vendingRunner.Cancel();
 
-            // 当前调试模式由 Runner 独占队列。
-            // 同时清理可能尚未开始的等待请求。
-            queue?.CancelAll();
-
             Debug.Log("[M2] 已取消完整饮料机交互");
             return;
         }

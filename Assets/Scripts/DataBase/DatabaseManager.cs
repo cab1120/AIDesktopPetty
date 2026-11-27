@@ -6,25 +6,37 @@ public static class DatabaseManager
 {
     public static SQLiteConnection Connection { get; private set; }
 
-   private static string DbPath =>
-        Path.Combine(Application.persistentDataPath, "iroha_ai.db");
-   /*private static string DbPath =>
-       @"E:\unity\AIDesktopPetty\Assets\StreamingAssets\iroha_ai.db";*/
+#if AIDP_LUA_TEST_PROFILE && !DEVELOPMENT_BUILD
+#error AIDP_LUA_TEST_PROFILE requires a Development Build
+#endif
+
+    private static string ResolveDbPath()
+    {
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+        string testFolder = Path.GetFullPath(
+            Path.Combine(Application.dataPath, "..", "LuaTestData"));
+        Directory.CreateDirectory(testFolder);
+        return Path.Combine(testFolder, "iroha_ai.db");
+#else
+        return Path.Combine(Application.persistentDataPath, "iroha_ai.db");
+#endif
+    }
 
     public static void Initialize()
     {
         if (Connection != null)
             return;
 
-        bool existingDatabase = File.Exists(DbPath);
-        if (existingDatabase)
-            DatabaseSchemaMigrator.BackupBeforeMigration(DbPath);
-
         try
         {
-            Connection = new SQLiteConnection(DbPath);
+            string path = ResolveDbPath();
+            if (File.Exists(path))
+                DatabaseSchemaMigrator.BackupBeforeMigration(path);
+
+            Connection = new SQLiteConnection(path);
             DatabaseSchemaMigrator.Migrate(Connection);
             CreateTables();
+            Debug.Log($"Database initialized: {path}");
         }
         catch
         {
@@ -32,8 +44,6 @@ public static class DatabaseManager
             Connection = null;
             throw;
         }
-
-        Debug.Log($"Database initialized: {DbPath}");
     }
 
     private static void CreateTables()

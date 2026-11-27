@@ -1,5 +1,5 @@
 
-using System;
+using AIDesktopPetty.Application.World;
 using UnityEngine;
 
 namespace AIDesktopPetty.Art.Scenes
@@ -32,7 +32,7 @@ namespace AIDesktopPetty.Art.Scenes
         [SerializeField]
         private VendingInteractionRunner vendingRunner;
 
-        private Func<bool> isCurrentWorld;
+        private WorldExperienceContext context;
 
         private WorldExperiencePhase phase =
             WorldExperiencePhase.Inactive;
@@ -40,7 +40,7 @@ namespace AIDesktopPetty.Art.Scenes
         public WorldExperiencePhase Phase => phase;
 
         public bool TryBegin(
-            Func<bool> contextValidator,
+            WorldExperienceContext experienceContext,
             out string error)
         {
             if (phase != WorldExperiencePhase.Inactive)
@@ -52,15 +52,10 @@ namespace AIDesktopPetty.Art.Scenes
             if (welcome == null ||
                 character == null ||
                 registry == null ||
-                actionQueue == null)
+                actionQueue == null ||
+                vendingRunner == null)
             {
                 error = "世界体验组件引用不完整";
-                return false;
-            }
-
-            if (contextValidator == null)
-            {
-                error = "缺少世界实例有效性校验";
                 return false;
             }
 
@@ -70,7 +65,7 @@ namespace AIDesktopPetty.Art.Scenes
                 return false;
             }
 
-            if (!SafeValidate(contextValidator))
+            if (experienceContext == null || !experienceContext.IsCurrent)
             {
                 error = "当前世界或会话已失效";
                 return false;
@@ -86,7 +81,8 @@ namespace AIDesktopPetty.Art.Scenes
                 return false;
             }
 
-            isCurrentWorld = contextValidator;
+            context = experienceContext;
+            vendingRunner.Bind(context);
             phase = WorldExperiencePhase.Intro;
 
             welcome.Finished += OnWelcomeFinished;
@@ -106,7 +102,7 @@ namespace AIDesktopPetty.Art.Scenes
             if (phase != WorldExperiencePhase.Intro)
                 return;
 
-            if (!IsCurrentWorld())
+            if (!context.IsCurrent)
             {
                 StopExperience();
                 return;
@@ -121,7 +117,7 @@ namespace AIDesktopPetty.Art.Scenes
 
                 actionQueue.Activate(() =>
                     phase == WorldExperiencePhase.Interactive &&
-                    IsCurrentWorld());
+                    context.IsCurrent);
 
                 Debug.Log("[WorldExperience] 已进入 Interactive");
             }
@@ -150,7 +146,7 @@ namespace AIDesktopPetty.Art.Scenes
 
             // 注意：Unity 对象不用 ?. 调用
             if (vendingRunner != null)
-                vendingRunner.Cancel();
+                vendingRunner.Unbind();
 
             if (actionQueue != null)
                 actionQueue.Deactivate();
@@ -167,31 +163,10 @@ namespace AIDesktopPetty.Art.Scenes
             if (registry != null)
                 registry.Clear();
 
-            isCurrentWorld = null;
+            context = null;
             phase = WorldExperiencePhase.Inactive;
         }
 
-
-        private bool IsCurrentWorld()
-        {
-            return SafeValidate(isCurrentWorld);
-        }
-
-        private static bool SafeValidate(Func<bool> validator)
-        {
-            if (validator == null)
-                return false;
-
-            try
-            {
-                return validator();
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                return false;
-            }
-        }
 
         private void OnDisable()
         {

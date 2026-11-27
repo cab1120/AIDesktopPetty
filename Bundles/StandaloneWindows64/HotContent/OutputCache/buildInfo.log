@@ -1,0 +1,35 @@
+﻿2026-11-22 20:14:23.349 [INFO] Building package 'HotContent' with pipeline 'ScriptableBuildPipeline'.
+2026-11-22 20:14:23.349 [INFO] --------------------------------------------->TaskPrepare<--------------------------------------------
+2026-11-22 20:14:23.364 [INFO] Delete package root directory: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent'.
+2026-11-22 20:14:23.365 [INFO] Create pipeline output directory: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent/OutputCache'.
+2026-11-22 20:14:23.365 [INFO] TaskPrepare completed in 0 seconds.
+2026-11-22 20:14:23.365 [INFO] --------------------------------------------->TaskGetBuildMap<--------------------------------------------
+2026-11-22 20:14:23.496 [INFO] TaskGetBuildMap completed in 0 seconds.
+2026-11-22 20:14:23.496 [INFO] --------------------------------------------->TaskBuilding<--------------------------------------------
+2026-11-22 20:14:26.320 [INFO] UnityEngine build succeeded.
+2026-11-22 20:14:26.320 [INFO] TaskBuilding completed in 2 seconds.
+2026-11-22 20:14:26.321 [INFO] --------------------------------------------->TaskVerifyBuildResult<--------------------------------------------
+2026-11-22 20:14:26.321 [INFO] Build results verified successfully.
+2026-11-22 20:14:26.321 [INFO] TaskVerifyBuildResult completed in 0 seconds.
+2026-11-22 20:14:26.321 [INFO] --------------------------------------------->TaskEncryption<--------------------------------------------
+2026-11-22 20:14:26.322 [INFO] TaskEncryption completed in 0 seconds.
+2026-11-22 20:14:26.322 [INFO] --------------------------------------------->TaskUpdateBundleInfo<--------------------------------------------
+2026-11-22 20:14:26.324 [INFO] TaskUpdateBundleInfo completed in 0 seconds.
+2026-11-22 20:14:26.324 [INFO] --------------------------------------------->TaskCreateManifest<--------------------------------------------
+2026-11-22 20:14:26.345 [INFO] Create package manifest file: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent/A001/HotContent_A001.bytes'.
+2026-11-22 20:14:26.346 [INFO] Create package manifest hash file: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent/A001/HotContent_A001.hash'.
+2026-11-22 20:14:26.349 [INFO] Create package manifest version file: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent/A001/HotContent.version'.
+2026-11-22 20:14:26.349 [INFO] TaskCreateManifest completed in 0 seconds.
+2026-11-22 20:14:26.349 [INFO] --------------------------------------------->TaskCreateReport<--------------------------------------------
+2026-11-22 20:14:26.351 [INFO] Create build report file: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent/A001/HotContent_A001.report'.
+2026-11-22 20:14:26.351 [INFO] TaskCreateReport completed in 0 seconds.
+2026-11-22 20:14:26.351 [INFO] --------------------------------------------->TaskCreatePackage<--------------------------------------------
+2026-11-22 20:14:26.352 [INFO] Start making patch package: 'E:/unity/AIDesktopPetty/Bundles/StandaloneWindows64/HotContent/A001'.
+2026-11-22 20:14:26.357 [INFO] TaskCreatePackage completed in 0 seconds.
+2026-11-22 20:14:26.358 [INFO] --------------------------------------------->TaskCopyBundledFiles<--------------------------------------------
+2026-11-22 20:14:26.532 [INFO] Bundled files copy complete: 'E:/unity/AIDesktopPetty/Assets/StreamingAssets/yoo/HotContent'.
+2026-11-22 20:14:26.532 [INFO] TaskCopyBundledFiles completed in 0 seconds.
+2026-11-22 20:14:26.534 [INFO] --------------------------------------------->TaskCreateCatalog<--------------------------------------------
+2026-11-22 20:14:26.561 [INFO] TaskCreateCatalog completed in 0 seconds.
+2026-11-22 20:14:26.561 [INFO] Total build process time: 2 seconds.
+2026-11-22 20:14:26.561 [INFO] Resource pipeline build succeeded.

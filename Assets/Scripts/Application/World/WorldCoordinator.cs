@@ -17,6 +17,9 @@ namespace AIDesktopPetty.Application.World
         [SerializeField]
         private WorldPresentationController presentationController;
 
+        [SerializeField]
+        private LuaRuntimeService luaRuntime;
+
         private WorldState state =
             WorldState.Desktop;
 
@@ -67,6 +70,15 @@ namespace AIDesktopPetty.Application.World
             out string error)
         {
             error = null;
+
+            SessionSnapshot session = GlobalSession.CaptureSnapshot();
+            LuaRuntimeService runtime = luaRuntime;
+
+            if (!GlobalSession.IsCurrent(session) || runtime == null || !runtime.IsReady)
+            {
+                error = "当前会话无效，或饮料机 Lua 尚未就绪";
+                return false;
+            }
 
             if (string.IsNullOrWhiteSpace(worldId))
             {
@@ -195,8 +207,7 @@ namespace AIDesktopPetty.Application.World
             Debug.Log(
                 $"[World] Enter accepted: {scope}");
 
-            StartCoroutine(
-                EnterRoutine(scope));
+            StartCoroutine(EnterRoutine(scope, session, runtime));
 
             return true;
         }
@@ -289,7 +300,7 @@ namespace AIDesktopPetty.Application.World
         }
 
         private IEnumerator EnterRoutine(
-            WorldScope scope)
+            WorldScope scope, SessionSnapshot session, LuaRuntimeService runtime)
         {
             WorldSceneLoadResult loadResult =
                 null;
@@ -425,11 +436,12 @@ namespace AIDesktopPetty.Application.World
             // 用户是不是已经要求退出？
             // =====================================================
 
-            if (scope.ExitRequested)
+            if (scope.ExitRequested || !GlobalSession.IsCurrent(session) ||
+                runtime == null || !runtime.IsReady)
             {
                 Debug.Log(
                     $"[World] Scene loaded, but " +
-                    $"Exit was already requested: " +
+                    $"Entry was cancelled or its context expired: " +
                     $"{scope}");
 
                 /*
@@ -562,15 +574,19 @@ namespace AIDesktopPetty.Application.World
                 state == WorldState.Explore &&
                 !scope.ExitRequested;
 
-            if (!scope.RuntimeBindings.TryBeginExperience(
-                    isCurrentWorld,
-                    out string experienceError))
+            if (!GlobalSession.IsCurrent(session) || runtime == null || !runtime.IsReady)
             {
-                Debug.LogError(
-                    "[World] 体验启动失败：" + experienceError);
+                RequestExit();
+                yield break;
+            }
 
-                // 不能让一个未完成初始化的世界
-                // 长期停留在 Explore。
+            var experienceContext = new WorldExperienceContext(
+                scope, session, runtime, isCurrentWorld);
+
+            if (!scope.RuntimeBindings.TryBeginExperience(
+                    experienceContext, out string experienceError))
+            {
+                Debug.LogError("[World] 体验启动失败：" + experienceError);
                 RequestExit();
                 yield break;
             }

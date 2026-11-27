@@ -1,0 +1,17 @@
+-- 本文件执行后，向 C# 返回一个模块 table。
+local M = {}
+
+M.apiVersion = 1
+M.runtimeVersion = _VERSION
+M.jitVersion = jit and jit.version or "disabled"
+
+function M.Run(a, b)
+    assert(type(a) == "number", "a must be a number")
+    assert(type(b) == "number", "b must be a number")
+
+    local sum = a + b
+
+    return sum, "Lua call succeeded"
+end
+
+return M

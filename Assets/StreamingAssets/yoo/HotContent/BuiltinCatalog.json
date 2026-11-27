@@ -1,0 +1,19 @@
+{
+    "FileVersion": 1,
+    "PackageName": "HotContent",
+    "PackageVersion": "A001",
+    "Entries": [
+        {
+            "BundleGuid": "059ba6749d2a43278aaeea9ee79176bb",
+            "FileName": "059ba6749d2a43278aaeea9ee79176bb.bundle"
+        },
+        {
+            "BundleGuid": "726b216ac7185335ec80d43e413a3867",
+            "FileName": "726b216ac7185335ec80d43e413a3867.bundle"
+        },
+        {
+            "BundleGuid": "8f080fcb32f5a81f3fb8a6846010b130",
+            "FileName": "8f080fcb32f5a81f3fb8a6846010b130.bundle"
+        }
+    ]
+}

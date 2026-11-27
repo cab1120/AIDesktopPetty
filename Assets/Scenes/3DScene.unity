@@ -1384,8 +1384,6 @@ MonoBehaviour:
   queue: {fileID: 562743817}
   registry: {fileID: 282337137}
   homePoiId: sakuramachi.home
-  hasInteractAnimation: 0
-  interactDuration: 1.2
 --- !u!1 &564669097
 GameObject:
   m_ObjectHideFlags: 0
@@ -1624,7 +1622,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   audioSource: {fileID: 1325789248}
-  successSound: {fileID: 8300000, guid: 8189051bc943d0e47b4a0644eece30ac, type: 3}
+  successSound: {fileID: 0}
   soundVolume: 0.8
   toast: {fileID: 1092024823}
   successMessage: "\u53EE\uFF01\u70ED\u8336\u51C6\u5907\u597D\u4E86\u3002"
@@ -1883,7 +1881,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 8189051bc943d0e47b4a0644eece30ac, type: 3}
+  m_audioClip: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -5704,7 +5702,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 8189051bc943d0e47b4a0644eece30ac, type: 3}
+  m_audioClip: {fileID: 0}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -7390,7 +7388,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   audioSource: {fileID: 959084899}
-  successSound: {fileID: 8300000, guid: 8189051bc943d0e47b4a0644eece30ac, type: 3}
+  successSound: {fileID: 0}
   soundVolume: 0.8
   toast: {fileID: 1092024823}
   successMessage: "\u5494\u54D2\u2014\u2014\u51B0\u51C9\u7684\u996E\u6599\u51FA\u6765\u4E86\u3002"

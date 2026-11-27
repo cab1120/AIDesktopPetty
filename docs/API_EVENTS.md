@@ -1,6 +1,6 @@
 # 当前接口、事件与调用约束
 
-核对日期：2026-10-05，代码基线 Git fbe7f08。这里只列现有契约；参数/返回以源码为准。文件定位见 [SCRIPTS.md](SCRIPTS.md)，责任/异常缺口见 [ARCHITECTURE.md](ARCHITECTURE.md)。IResourceService、WorldScope.InstanceId 已实现；IWorldService、ActionQueue 和 OnTrainStop 仍是待设计内容。
+核对日期：2026-10-28，代码基线 Git fca770f。这里只列现有契约；参数/返回以源码为准。文件定位见 [SCRIPTS.md](SCRIPTS.md)，责任/异常缺口见 [ARCHITECTURE.md](ARCHITECTURE.md)。IResourceService、WorldScope.InstanceId、WorldActionQueue/Executor 已实现；IWorldService、LLM 动作解析和 OnTrainStop 仍待设计。
 
 ## 启动、数据与身份
 
@@ -110,4 +110,30 @@ ChatTurn 是不可变契约：TurnId、UserMessageId、Input、Session、Created
 
 World InstanceId 与会话版本不是同一令牌。资源操作暂无真实中断 Unity 场景加载的取消接口；Entering 中请求退出后等待结果并释放。释放失败保留句柄，桌面恢复失败保留快照与 Scope；只有全部完成才广播 Desktop。普通聊天取消策略不能从暂停主动气泡推断。
 
-压力工具与故障后端存在，但不把工具存在写成所有故障验收通过；已确认结论、内存口径与下一阶段准则见 [M1 报告](M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。新增阶段通知与 Action 需复用世界寿命，另定义请求 ID、取消和补偿。
+压力工具与故障后端存在，但不把工具存在写成所有故障验收通过；已确认结论、内存口径与下一阶段准则见 [M1 报告](M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。M2 已接本地动作，新增业务阶段通知/外部命令仍需复用世界寿命并定义身份、取消和补偿。
+
+## M2 体验、角色与本地动作
+
+| 接口/事件 | 现有契约与限制 |
+| --- | --- |
+| WorldRuntimeBindings.TryBeginExperience / IWorldExperienceStarter.TryBeginExperience(WorldExperienceContext,out error) | Explore 提交后启动可选体验；未实现该接口的其他世界可直接成功 |
+| SakuramachiExperienceController.TryBegin / StopExperience / Phase | 初始化角色与 POI；Intro 完成或跳过后才 Interactive 并激活队列；停止按顺序取消并清理 |
+| WelcomeSequenceController.TryPlay / Skip / AbortForWorldExit / IsActive | 欢迎镜头快照、Timeline 与回镜头；Skip 只在 Playing 生效，Abort 不广播成功 |
+| WelcomeSequenceController.Finished | Action<WelcomeEndReason>；Completed/Skipped/Interrupted；监听必须随体验解绑 |
+| CharacterFacade.TryActivate / MoveTo / CancelCurrent / Deactivate | 角色统一入口；MoveTo(Transform,float,Action<CharacterMoveStatus>)；基础导航结果不含最终朝向 |
+| CharacterNavigator.TryInitialize / SetTurningHold / HasActiveMove / NormalizedSpeed | NavMesh 采样/完整路径与速度；转向 hold 暂停位移但不取消请求；Success/Unreachable/Timeout/Cancelled |
+| CharacterLookController.BeginApproach / NotifyPositionArrived / TryFinishApproach | 移动已发起后接管朝向；位置成功需显式通知，再等最终 Y 角；LookTarget 使用旋转而不是位置方向 |
+| CharacterLookController.BeginLook / TryStep / Cancel | 独立转向，禁止与正在移动的请求冲突；取消释放转向暂停 |
+| WorldPOI.TryValidate / POIId / StandPoint / LookTarget / IsAvailable | POI 配置与可用性，不向外部开放任意对象路径 |
+| WorldPOIRegistry.TryBuild / TryGet / Clear | 自身子树建索引；ID 去空白并忽略大小写，重复拒绝；每次查询检查可用性 |
+| WorldActionRequest | RequestId、Kind、POIId、Parameter、DurationSeconds、TimeoutSeconds；不可变，当前无会话快照字段 |
+| WorldActionQueue.Activate(Func<bool>) / Deactivate | 上下文有效才接受动作；停用先禁止接受，再取消和清去重集合 |
+| TryEnqueue(request,out error) / PendingCount / IsBusy / IsAccepting | true 表示接受；等待上限默认 4，执行中另算一条；同激活期 RequestId 不复用，相同目标移动拒绝重复 |
+| CancelCurrent / CancelAll / ActionFinished | 取消当前/全部；event Action<WorldActionRequest,WorldActionResult>；三态 Success/Failure/Cancelled，监听异常隔离 |
+| WorldActionExecutor.Begin / Tick / Cancel | Begin 启动；Tick 返回是否形成终态；Cancel 停导航/转向并恢复动作动画；仅五种枚举动作 |
+| VendingInteractionRunner.Bind(context) / Unbind / TryStart(poiId,out error) / Cancel / IsRunning | 体验绑定上下文，Interactive 后才接受交互；Lua A 根据实际动作结果选下一步；C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
+| VendingFeedback.PlaySuccess / WorldToastPresenter.Show | 成功后音效与临时提示；不等于 Speak 已有 UI 表达 |
+
+动作白名单为 MoveToPOI/LookAt/PlayEmote/Speak/Wait。Timeout 要求有限且 0 < t <= 60 秒；Wait 限 0–10 秒；Speak 非空且最多 200 字符；PlayEmote 只允许 Wave/Nod/Interact、时长 0–10 秒且非零，但 Duration 的 NaN 检查仍缺。Animator 当前无这三种表情状态，Speak 当前仅日志。外部模型输出不能直接提交未经验证的参数。
+
+Lua A 体验把进入时的 SessionSnapshot、原世界实例和内容版本交给队列与 Runner 校验。外部命令仍需单独定义来源、授权和参数协议。

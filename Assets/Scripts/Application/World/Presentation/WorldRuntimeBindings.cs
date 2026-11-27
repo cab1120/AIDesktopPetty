@@ -212,7 +212,7 @@ namespace AIDesktopPetty.Application.World
         }
         
         public bool TryBeginExperience(
-            System.Func<bool> isCurrentWorld,
+            WorldExperienceContext context,
             out string error)
         {
             if (contentBindings == null)
@@ -221,16 +221,16 @@ namespace AIDesktopPetty.Application.World
                 return false;
             }
 
-            if (isCurrentWorld == null)
+            if (context == null)
             {
-                error = "缺少世界有效性校验。";
+                error = "缺少世界体验上下文。";
                 return false;
             }
 
             if (contentBindings is IWorldExperienceStarter starter)
             {
                 return starter.TryBeginExperience(
-                    isCurrentWorld,
+                    context,
                     out error);
             }
 

@@ -1,11 +1,9 @@
-using System;
-
 namespace AIDesktopPetty.Application.World
 {
     public interface IWorldExperienceStarter
     {
         bool TryBeginExperience(
-            Func<bool> isCurrentWorld,
+            WorldExperienceContext context,
             out string error);
     }
 }

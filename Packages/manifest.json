@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "com.autodesk.fbx": "4.1.2",
+    "com.tuyoogame.yooasset": "https://github.com/tuyoogame/YooAsset.git?path=Assets/YooAsset#3.0.7",
     "com.unity.collab-proxy": "2.0.1",
     "com.unity.feature.2d": "1.0.0",
     "com.unity.ide.rider": "3.0.40",
