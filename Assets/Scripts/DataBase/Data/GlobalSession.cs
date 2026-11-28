@@ -188,6 +188,14 @@ public static class GlobalSession
                 StringComparison.Ordinal);
     }
 
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+    internal static void InvalidateVersionForLuaVendingTest()
+    {
+        if (IsLoggedIn)
+            AdvanceSessionVersion();
+    }
+#endif
+
     private static void AdvanceSessionVersion()
     {
         unchecked

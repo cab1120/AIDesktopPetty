@@ -2,6 +2,7 @@ return function()
     local M = { apiVersion = 1 }
     local phase = "idle"
     local context
+    local triedFallback = false
 
     local function complete(status)
         phase = "done"
@@ -17,6 +18,19 @@ return function()
     end
 
     function M.OnResult(result)
+        if result.status == "Cancelled" then
+            return complete("Cancelled")
+        end
+
+        if result.status == "Failure"
+            and phase == "approach"
+            and not triedFallback
+            and context.fallbackId
+            and context.fallbackId ~= context.vendingId then
+            triedFallback = true
+            return { kind = "MoveToPOI", poiId = context.fallbackId }
+        end
+
         if result.status ~= "Success" then
             return complete(result.status)
         end

@@ -5,7 +5,7 @@
   "whitePoiId": "sakuramachi.vending.white",
   "interactSeconds": 0.7,
   "staySeconds": 2.8,
-  "redMessage": "【A】咔哒——冰凉的饮料出来了。",
-  "whiteMessage": "【A】叮！热茶准备好了。",
+  "redMessage": "【B】冰凉的饮料出来了。",
+  "whiteMessage": "【B】热茶准备好了。",
   "feedbackAddress": "hot/feedback"
 }

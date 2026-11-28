@@ -6,7 +6,7 @@ using UnityEngine;
 [Serializable]
 public sealed class HotReleaseDescriptor
 {
-    public const int ClientBuild = 1;
+    public const int ClientBuild = 3;
     public const int LuaApiVersion = 1;
     public const string LuaModule = "aidp.vending";
 
@@ -31,11 +31,13 @@ public sealed class HotReleaseDescriptor
             throw new InvalidOperationException("发布描述的包名或版本无效");
         }
 
-        if (release.requiredClientBuild != ClientBuild ||
+        if (release.requiredClientBuild < 1 ||
+            release.requiredClientBuild > ClientBuild ||
             release.luaApiVersion != LuaApiVersion ||
             release.luaModule != LuaModule)
         {
-            throw new InvalidOperationException("候选包与当前客户端或 Lua API 不兼容");
+            throw new InvalidOperationException(
+                "候选包与当前客户端或 Lua API 不兼容");
         }
 
         if (!ValidHash(release.luaSha256) || !ValidHash(release.configSha256))

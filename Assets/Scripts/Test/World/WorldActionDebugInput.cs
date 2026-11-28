@@ -149,6 +149,16 @@ public sealed class WorldActionDebugInput : MonoBehaviour
         if (queue == null || !queue.IsAccepting)
             return;
 
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+        if (Input.GetKeyDown(KeyCode.F8) &&
+            vendingRunner != null && vendingRunner.IsRunning)
+        {
+            Debug.Log("[VendingLua] TEST: invalidate the active session version", this);
+            GlobalSession.InvalidateVersionForLuaVendingTest();
+            return;
+        }
+#endif
+
         // 取消优先级最高，完整交互中也必须生效
         if (Pressed(KeyCode.Alpha4, KeyCode.Keypad4))
         {
@@ -328,8 +338,19 @@ public sealed class WorldActionDebugInput : MonoBehaviour
             return;
         }
 
-        if (!vendingRunner.TryStart(
-                poiId, out string error))
+        string error;
+        bool started;
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+        bool inject = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        started = inject
+            ? vendingRunner.TryStartWithFirstMoveFailureForTest(poiId, out error)
+            : vendingRunner.TryStart(poiId, out error);
+        if (started)
+            faultLabelUntil = inject ? Time.realtimeSinceStartup + 6f : 0f;
+#else
+        started = vendingRunner.TryStart(poiId, out error);
+#endif
+        if (!started)
         {
             Debug.LogWarning(
                 "[Vending] 启动失败：" + error);
@@ -381,8 +402,24 @@ public sealed class WorldActionDebugInput : MonoBehaviour
     // 生命周期
     // =====================================================
 
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+    private float faultLabelUntil;
+
+    private void OnGUI()
+    {
+        if (Time.realtimeSinceStartup < faultLabelUntil)
+        {
+            GUI.Box(new Rect(16f, 16f, 360f, 36f),
+                "TEST: injected first vending move failure");
+        }
+    }
+#endif
+
     private void OnDisable()
     {
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+        faultLabelUntil = 0f;
+#endif
         if (queue != null)
             queue.ActionFinished -= OnFinished;
 

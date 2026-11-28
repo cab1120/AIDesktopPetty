@@ -20,6 +20,10 @@ public sealed class WorldActionExecutor : MonoBehaviour
     private static readonly int LocomotionHash =
         Animator.StringToHash("Base Layer.Locomotion");
 
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+    internal const string VendingFirstMoveFailureForTest = "test.vending.first_move_failure";
+#endif
+
     public bool Begin(WorldActionRequest request, out string error)
     {
         Cancel();
@@ -30,6 +34,16 @@ public sealed class WorldActionExecutor : MonoBehaviour
             return false;
         }
         
+
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+        if (request.Kind == WorldActionKind.MoveToPOI &&
+            request.Parameter == VendingFirstMoveFailureForTest)
+        {
+            error = "[故障注入] 首段饮料机移动失败";
+            Debug.LogWarning(error, this);
+            return false;
+        }
+#endif
 
         active = request;
         error = null;

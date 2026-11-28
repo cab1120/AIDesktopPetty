@@ -48,6 +48,8 @@ namespace AIDesktopPetty.Application.World
             WorldState,
             WorldState> StateChanged;
         
+        public LuaRuntimeService LuaRuntime => luaRuntime;
+        
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 
         public int DebugStateChangedSubscriberCount =>

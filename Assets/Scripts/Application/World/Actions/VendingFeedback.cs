@@ -22,4 +22,12 @@ public sealed class VendingFeedback : MonoBehaviour
         audioSource.PlayOneShot(clip, soundVolume);
         toast.Show(message);
     }
+
+    internal void StopSuccess()
+    {
+        if (audioSource != null)
+            audioSource.Stop();
+        if (toast != null)
+            toast.HideImmediately();
+    }
 }

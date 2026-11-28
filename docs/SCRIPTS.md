@@ -29,8 +29,10 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 | [Application/World/Actions/WorldActionContracts.cs](<../Assets/Scripts/Application/World/Actions/WorldActionContracts.cs>) | 不可变请求与三态结果，动作白名单枚举 |
 | [Application/World/Actions/WorldActionQueue.cs](<../Assets/Scripts/Application/World/Actions/WorldActionQueue.cs>) | 有界 FIFO、去重、参数检查、超时、取消与终态分发 |
 | [Application/World/Actions/WorldActionExecutor.cs](<../Assets/Scripts/Application/World/Actions/WorldActionExecutor.cs>) | 执行五类本地动作；旧移动回调版本隔离，移动完成还等待最终朝向 |
-| [Application/World/Actions/VendingInteractionRunner.cs](<../Assets/Scripts/Application/World/Actions/VendingInteractionRunner.cs>) | 饮料机 Lua 宿主，校验命令与匹配结果，控制队列、反馈和取消 |
-| [Application/HotUpdate/LuaRuntimeService.cs](<../Assets/Scripts/Application/HotUpdate/LuaRuntimeService.cs>) | 桌面壳持有 LuaEnv，从本地 TextAsset 创建和释放 Lua A 模块 |
+| [Application/World/Actions/VendingInteractionRunner.cs](<../Assets/Scripts/Application/World/Actions/VendingInteractionRunner.cs>) | 饮料机 Lua 宿主，校验命令与匹配结果，取消自己持有的请求，运行中失败显示短提示 |
+| [Application/HotUpdate/LuaRuntimeService.cs](<../Assets/Scripts/Application/HotUpdate/LuaRuntimeService.cs>) | 桌面壳持有 LuaEnv，从活动内容包创建和释放 Lua 模块 |
+| [Application/HotUpdate/Editor/HotReleaseExport.cs](<../Assets/Scripts/Application/HotUpdate/Editor/HotReleaseExport.cs>) | 构建并暂存 B001；选定产物版本后可单独导出发布描述 |
+| [Test/HotUpdate/Editor/LuaVendingFaultBuild.cs](<../Assets/Scripts/Test/HotUpdate/Editor/LuaVendingFaultBuild.cs>) | 构建隔离的 C_bad、C_runtime、Bundle 404 与 API 不兼容测试源 |
 | [Application/HotUpdate/VendingLuaFlow.cs](<../Assets/Scripts/Application/HotUpdate/VendingLuaFlow.cs>) | 将 Lua 模块的命令转换为 C# 数据，释放临时 xLua 引用 |
 | [Application/HotUpdate/WorldExperienceContext.cs](<../Assets/Scripts/Application/HotUpdate/WorldExperienceContext.cs>) | 将进入时的会话、世界实例和本地内容版本传入体验 |
 | [Application/World/Actions/VendingFeedback.cs](<../Assets/Scripts/Application/World/Actions/VendingFeedback.cs>) | 每台饮料机的音效与成功提示，不持有动作队列 |

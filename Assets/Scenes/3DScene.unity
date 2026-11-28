@@ -1383,6 +1383,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   queue: {fileID: 562743817}
   registry: {fileID: 282337137}
+  failureToast: {fileID: 1092024823}
   homePoiId: sakuramachi.home
 --- !u!1 &564669097
 GameObject:

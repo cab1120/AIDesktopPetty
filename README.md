@@ -125,7 +125,11 @@ M2 在 Explore 提交后通过 IWorldExperienceStarter 启动 SakuramachiExperie
 
 本地请求沿 WorldActionQueue → WorldActionExecutor → CharacterFacade → Navigator/Look/Animation 执行。等待上限默认 4，具备请求去重、超时、取消与三态结果；MoveToPOI 要求位置和最终朝向均完成。POI 为 sakuramachi.vending.red、sakuramachi.vending.white、sakuramachi.home，LookTarget 使用配置的 Y 轴角度。
 
+[Lua 第 5 步发布](docs/LUA_VENDING_DAY5.md)记录内置 A001 与远端 B001 的对照。[Lua 第 6 步异常验收](docs/LUA_VENDING_DAY6.md)提供候选失败、运行异常与取消的测试入口。
+
 Lua 首周第 2 步将饮料机的移动对齐、交互等待 0.7 秒、成功反馈、停留 2.8 秒和返回 Home 交给本地 Lua A 编排。C# 队列仍执行动作，体验上下文固定进入时的会话、世界和内容版本。接线和验收见 [Lua A 实施与验收](docs/LUA_VENDING_DAY2.md)。
+
+首周第 5 步新增 B001 的备用饮料机分支、活动版本音效与提示、隔离故障注入和发布构建菜单。使用同一份验收 Player 对比 A/B 的操作与记录见 [B001 实施与验收](docs/LUA_VENDING_DAY5.md)。
 
 SakuramachiSceneLoop 独占列车/栏杆/灯：0 秒预警、3 秒红灯、5 秒落杆完成、10 秒出洞、20 秒停稳并抬杆、23 秒绿灯、25 秒抬杆完成、35 秒发车、45 秒隐藏、180 秒循环。欢迎演出只控制角色/镜头并消费循环阶段；跳过欢迎不改变列车时间。Timeline 音轨、movementLoop 已有资源，八份 A 材质保留当前配色/纹理，见 [列车说明](Assets/Scripts/Art/Scenes/README.md)和 [材质说明](Assets/Scripts/Shaders/Improved2.0/README.md)。
 

@@ -30,8 +30,8 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/HotContent/Audio/feedback.mp3
-        CollectorGUID: 8189051bc943d0e47b4a0644eece30ac
+      - CollectPath: Assets/HotContent/Audio/feedback_b.wav
+        CollectorGUID: 57bc3042614e405f89465f20c756eb98
         CollectorType: 0
         AddressRuleName: HotContentAddressRule
         PackRuleName: PackSeparately

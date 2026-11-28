@@ -115,8 +115,6 @@ public sealed class WorldActionQueue : MonoBehaviour
 
         if (Time.realtimeSinceStartup >= deadline)
         {
-            executor.Cancel();
-
             FinishCurrent(new WorldActionResult(
                 current.RequestId,
                 WorldActionStatus.Failure,
@@ -133,8 +131,6 @@ public sealed class WorldActionQueue : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogException(e);
-            executor.Cancel();
-
             FinishCurrent(new WorldActionResult(
                 current.RequestId,
                 WorldActionStatus.Failure,
@@ -165,8 +161,6 @@ public sealed class WorldActionQueue : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogException(e);
-            executor.Cancel();
-
             FinishCurrent(new WorldActionResult(
                 current.RequestId,
                 WorldActionStatus.Failure,
@@ -179,7 +173,14 @@ public sealed class WorldActionQueue : MonoBehaviour
         var request = current;
         current = null;
 
-        executor?.Cancel();
+        try
+        {
+            executor?.Cancel();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception, this);
+        }
 
         if (request != null)
             Publish(request, result);
@@ -190,12 +191,36 @@ public sealed class WorldActionQueue : MonoBehaviour
         if (current == null)
             return;
 
-        executor?.Cancel();
-
         FinishCurrent(new WorldActionResult(
             current.RequestId,
             WorldActionStatus.Cancelled,
             "手动取消"));
+    }
+
+    internal void CancelRequest(WorldActionRequest request)
+    {
+        if (ReferenceEquals(current, request))
+        {
+            CancelCurrent();
+            return;
+        }
+
+        bool removed = false;
+        int count = pending.Count;
+        for (int i = 0; i < count; i++)
+        {
+            WorldActionRequest next = pending.Dequeue();
+            if (ReferenceEquals(next, request))
+                removed = true;
+            else
+                pending.Enqueue(next);
+        }
+
+        if (removed)
+        {
+            Publish(request, new WorldActionResult(
+                request.RequestId, WorldActionStatus.Cancelled, "等待中的动作已取消"));
+        }
     }
 
     public void CancelAll()

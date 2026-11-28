@@ -129,11 +129,11 @@ World InstanceId 与会话版本不是同一令牌。资源操作暂无真实中
 | WorldActionRequest | RequestId、Kind、POIId、Parameter、DurationSeconds、TimeoutSeconds；不可变，当前无会话快照字段 |
 | WorldActionQueue.Activate(Func<bool>) / Deactivate | 上下文有效才接受动作；停用先禁止接受，再取消和清去重集合 |
 | TryEnqueue(request,out error) / PendingCount / IsBusy / IsAccepting | true 表示接受；等待上限默认 4，执行中另算一条；同激活期 RequestId 不复用，相同目标移动拒绝重复 |
-| CancelCurrent / CancelAll / ActionFinished | 取消当前/全部；event Action<WorldActionRequest,WorldActionResult>；三态 Success/Failure/Cancelled，监听异常隔离 |
+| CancelCurrent / CancelRequest / CancelAll / ActionFinished | 取消当前、指定请求或全部；Runner 仅取消自己持有的请求。ActionFinished 发布三态结果并隔离监听异常 |
 | WorldActionExecutor.Begin / Tick / Cancel | Begin 启动；Tick 返回是否形成终态；Cancel 停导航/转向并恢复动作动画；仅五种枚举动作 |
-| VendingInteractionRunner.Bind(context) / Unbind / TryStart(poiId,out error) / Cancel / IsRunning | 体验绑定上下文，Interactive 后才接受交互；Lua A 根据实际动作结果选下一步；C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
-| VendingFeedback.PlaySuccess / WorldToastPresenter.Show | 成功后音效与临时提示；不等于 Speak 已有 UI 表达 |
+| VendingInteractionRunner.Bind(context) / Unbind / TryStart(poiId,out error) / Cancel / IsRunning | 体验绑定上下文，Interactive 后才接受交互；Lua A/B 根据实际动作结果选下一步，B 可在首段 Failure 后请求一次指定备用机；C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
+| VendingFeedback.PlaySuccess / StopSuccess / WorldToastPresenter.Show | 成功反馈可在交互取消时停止。交互失败时 Runner 复用世界提示，清理后可重新提交 |
 
 动作白名单为 MoveToPOI/LookAt/PlayEmote/Speak/Wait。Timeout 要求有限且 0 < t <= 60 秒；Wait 限 0–10 秒；Speak 非空且最多 200 字符；PlayEmote 只允许 Wave/Nod/Interact、时长 0–10 秒且非零，但 Duration 的 NaN 检查仍缺。Animator 当前无这三种表情状态，Speak 当前仅日志。外部模型输出不能直接提交未经验证的参数。
 
-Lua A 体验把进入时的 SessionSnapshot、原世界实例和内容版本交给队列与 Runner 校验。外部命令仍需单独定义来源、授权和参数协议。
+Lua 饮料机体验把进入时的 SessionSnapshot、原世界实例和内容版本交给队列与 Runner 校验。外部命令仍需单独定义来源、授权和参数协议。

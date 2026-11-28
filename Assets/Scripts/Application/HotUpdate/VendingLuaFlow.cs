@@ -20,7 +20,7 @@ public sealed class VendingLuaFlow : IDisposable
         this.env = env;
         this.module = module;
 
-        if (module.Get<int>("apiVersion") != 1)
+        if (module.Get<int>("apiVersion") != HotReleaseDescriptor.LuaApiVersion)
             throw new InvalidOperationException("饮料机 Lua API 版本不匹配");
 
         CheckFunction("Start");
@@ -29,11 +29,12 @@ public sealed class VendingLuaFlow : IDisposable
     }
 
     public Command Start(
-        string vendingId, string homeId, VendingContentConfig config)
+        string vendingId, string homeId, VendingContentConfig config, string fallbackId)
     {
         using (LuaTable input = env.NewTable())
         {
             input.Set("vendingId", vendingId);
+            input.Set("fallbackId", fallbackId);
             input.Set("homeId", homeId);
             input.Set("interactSeconds", config.interactSeconds);
             input.Set("staySeconds", config.staySeconds);

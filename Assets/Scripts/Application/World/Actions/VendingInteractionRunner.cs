@@ -6,6 +6,7 @@ public sealed class VendingInteractionRunner : MonoBehaviour
 {
     [SerializeField] private WorldActionQueue queue;
     [SerializeField] private WorldPOIRegistry registry;
+    [SerializeField] private WorldToastPresenter failureToast;
     [SerializeField] private string homePoiId = "sakuramachi.home";
 
     private const string Red = "sakuramachi.vending.red";
@@ -16,7 +17,15 @@ public sealed class VendingInteractionRunner : MonoBehaviour
     private VendingLuaFlow flow;
     private WorldActionRequest pending;
     private VendingFeedback feedback;
+    private string primaryPoiId;
+    private string fallbackPoiId;
     private string targetId;
+    private int approachAttempts;
+    private bool primaryApproachFailed;
+
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+    private bool injectFirstMoveFailure;
+#endif
 
     private int commandCount;
     private float deadline;
@@ -42,6 +51,18 @@ public sealed class VendingInteractionRunner : MonoBehaviour
     }
 
     public bool TryStart(string vendingPoiId, out string error)
+    {
+        return TryStartInternal(vendingPoiId, false, out error);
+    }
+
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+    public bool TryStartWithFirstMoveFailureForTest(string vendingPoiId, out string error)
+    {
+        return TryStartInternal(vendingPoiId, true, out error);
+    }
+#endif
+
+    private bool TryStartInternal(string vendingPoiId, bool failFirstMove, out string error)
     {
         if (closing || IsRunning || !CanAdvance() || queue.IsBusy)
         {
@@ -74,28 +95,25 @@ public sealed class VendingInteractionRunner : MonoBehaviour
             return false;
         }
 
-        if (!registry.TryGet(selected, out WorldPOI poi, out error) ||
-            !registry.TryGet(homePoiId, out _, out error))
+        if (!registry.TryGet(homePoiId, out _, out error))
             return false;
-
-        VendingFeedback selectedFeedback = poi.GetComponent<VendingFeedback>();
-        if (selectedFeedback == null || !selectedFeedback.isActiveAndEnabled)
-        {
-            error = "饮料机反馈组件不可用";
-            return false;
-        }
 
         try
         {
             flow = context.Lua.OpenVendingFlow();
-            feedback = selectedFeedback;
-            targetId = selected;
+            primaryPoiId = selected;
+            fallbackPoiId = selected == config.redPoiId ? config.whitePoiId : config.redPoiId;
+            approachAttempts = 0;
+            primaryApproachFailed = false;
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+            injectFirstMoveFailure = failFirstMove;
+#endif
             commandCount = 0;
             deadline = Time.realtimeSinceStartup + 60f;
             arrived = interacted = feedbackPlayed = stayed = returnedHome = false;
 
             queue.ActionFinished += OnActionFinished;
-            ApplyCommands(flow.Start(targetId, homePoiId, config));
+            ApplyCommands(flow.Start(primaryPoiId, homePoiId, config, fallbackPoiId));
 
             if (!IsRunning || pending == null)
             {
@@ -152,6 +170,14 @@ public sealed class VendingInteractionRunner : MonoBehaviour
 
         try
         {
+            // Only the matching first approach can authorize the alternate POI.
+            if (result.Status == WorldActionStatus.Failure &&
+                request.Kind == WorldActionKind.MoveToPOI &&
+                approachAttempts == 1 && request.POIId == primaryPoiId)
+            {
+                primaryApproachFailed = true;
+            }
+
             if (result.Status == WorldActionStatus.Success)
             {
                 if (request.Kind == WorldActionKind.MoveToPOI)
@@ -231,16 +257,44 @@ public sealed class VendingInteractionRunner : MonoBehaviour
 
     private void EnqueueMove(string poiId)
     {
-        bool canApproach = poiId == targetId && !arrived;
-        bool canReturn = poiId == homePoiId && stayed && !returnedHome;
-        if (!canApproach && !canReturn)
-            throw new InvalidOperationException("当前不允许前往该 POI");
+        bool goingHome = poiId == homePoiId;
+        bool firstApproach = approachAttempts == 0 && poiId == primaryPoiId;
+        bool fallbackApproach = approachAttempts == 1 &&
+            primaryApproachFailed && poiId == fallbackPoiId;
+        bool allowed = goingHome
+            ? stayed && !returnedHome
+            : !arrived && (firstApproach || fallbackApproach);
 
-        if (!registry.TryGet(poiId, out _, out string error))
+        if (!allowed)
+            throw new InvalidOperationException("当前阶段不允许前往该 POI");
+
+        if (!registry.TryGet(poiId, out WorldPOI poi, out string error))
             throw new InvalidOperationException(error);
 
+        if (goingHome)
+        {
+            Enqueue(new WorldActionRequest(
+                WorldActionKind.MoveToPOI, poiId: poiId, timeoutSeconds: 15f));
+            return;
+        }
+
+        VendingFeedback nextFeedback = poi.GetComponent<VendingFeedback>();
+        if (nextFeedback == null || !nextFeedback.isActiveAndEnabled)
+            throw new InvalidOperationException("饮料机反馈组件不可用：" + poiId);
+
+        string parameter = null;
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+        if (firstApproach && injectFirstMoveFailure)
+            parameter = WorldActionExecutor.VendingFirstMoveFailureForTest;
+#endif
         Enqueue(new WorldActionRequest(
-            WorldActionKind.MoveToPOI, poiId: poiId, timeoutSeconds: 15f));
+            WorldActionKind.MoveToPOI,
+            poiId: poiId, parameter: parameter, timeoutSeconds: 15f));
+
+        targetId = poiId;
+        feedback = nextFeedback;
+        approachAttempts++;
+        Debug.Log($"[VendingLua] Approach #{approachAttempts}: {targetId}", this);
     }
 
     private void EnqueueWait(string purpose, double seconds)
@@ -297,7 +351,7 @@ public sealed class VendingInteractionRunner : MonoBehaviour
                 End(WorldActionStatus.Success, "已返回 Home", abort: false);
                 return;
             case "Failure":
-                End(WorldActionStatus.Failure, "Lua A 结束失败流程", abort: false);
+                End(WorldActionStatus.Failure, "Lua 结束失败流程", abort: false);
                 return;
             case "Cancelled":
                 Cancel();
@@ -315,7 +369,16 @@ public sealed class VendingInteractionRunner : MonoBehaviour
     private void Fail(Exception exception)
     {
         Debug.LogException(exception, this);
-        End(WorldActionStatus.Failure, exception.Message, abort: true);
+        if (IsRunning)
+            End(WorldActionStatus.Failure, exception.Message, abort: true);
+        else
+            ShowFailure();
+    }
+
+    private void ShowFailure()
+    {
+        if (CanAdvance() && failureToast != null)
+            failureToast.Show("饮料机交互失败，请重试");
     }
 
     private void End(WorldActionStatus status, string detail, bool abort)
@@ -326,7 +389,7 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         closing = true;
         VendingLuaFlow oldFlow = flow;
         LuaRuntimeService runtime = context?.Lua;
-        bool ownsPendingAction = pending != null;
+        WorldActionRequest ownedRequest = pending;
 
         // CancelAll 会同步触发 ActionFinished，先关闭推进再取消。
         flow = null;
@@ -336,8 +399,8 @@ public sealed class VendingInteractionRunner : MonoBehaviour
 
         try
         {
-            if (abort && ownsPendingAction && queue != null)
-                queue.CancelAll();
+            if (abort && ownedRequest != null && queue != null)
+                queue.CancelRequest(ownedRequest);
         }
         catch (Exception exception)
         {
@@ -356,10 +419,19 @@ public sealed class VendingInteractionRunner : MonoBehaviour
             }
             finally
             {
+                VendingFeedback oldFeedback = feedbackPlayed ? feedback : null;
+                feedbackPlayed = false;
+                primaryPoiId = null;
+                fallbackPoiId = null;
                 targetId = null;
                 feedback = null;
                 closing = false;
+                if (status != WorldActionStatus.Success && oldFeedback != null)
+                    oldFeedback.StopSuccess();
+
                 Debug.Log($"[VendingLua] End: {status} | {detail}", this);
+                if (status == WorldActionStatus.Failure)
+                    ShowFailure();
             }
         }
     }

@@ -15,6 +15,8 @@ namespace AIDesktopPetty.Application.World
         [SerializeField]
         private string worldId =
             "sakuramachi";
+        
+        private LuaRuntimeService readinessSource;
 
 
         private void OnEnable()
@@ -30,7 +32,11 @@ namespace AIDesktopPetty.Application.World
                 worldCoordinator.StateChanged +=
                     HandleWorldStateChanged;
             }
-
+            
+            readinessSource = worldCoordinator != null ? worldCoordinator.LuaRuntime : null;
+            if (readinessSource != null)
+                readinessSource.StateChanged += RefreshInteractable;
+            
             RefreshInteractable();
         }
 
@@ -48,6 +54,10 @@ namespace AIDesktopPetty.Application.World
                 worldCoordinator.StateChanged -=
                     HandleWorldStateChanged;
             }
+            
+            if (readinessSource != null)
+                readinessSource.StateChanged -= RefreshInteractable;
+            readinessSource = null;
         }
 
 
@@ -87,10 +97,10 @@ namespace AIDesktopPetty.Application.World
                 return;
 
             enterButton.interactable =
-                worldCoordinator != null
-                &&
-                worldCoordinator.State
-                    == WorldState.Desktop;
+                worldCoordinator != null &&
+                worldCoordinator.State == WorldState.Desktop &&
+                readinessSource != null &&
+                readinessSource.IsReady;
         }
     }
 }
