@@ -36,7 +36,7 @@ ModelImporter:
       name: Motion
       takeName: Motion
       internalID: 7966805716030086922
-      firstFrame: 0
+      firstFrame: 1
       lastFrame: 155
       wrapMode: 0
       orientationOffsetY: 0
@@ -45,10 +45,10 @@ ModelImporter:
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 1
-      loopBlend: 0
-      loopBlendOrientation: 0
-      loopBlendPositionY: 0
-      loopBlendPositionXZ: 0
+      loopBlend: 1
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
       keepOriginalOrientation: 0
       keepOriginalPositionY: 0
       keepOriginalPositionXZ: 0

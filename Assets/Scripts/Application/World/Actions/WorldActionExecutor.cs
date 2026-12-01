@@ -15,6 +15,7 @@ public sealed class WorldActionExecutor : MonoBehaviour
     private int operationVersion;
     private bool emotePlaying;
     private bool arrivalNotified;
+    private VendingAnimationPlayback vendingPlayback;
 
 
     private static readonly int LocomotionHash =
@@ -47,6 +48,20 @@ public sealed class WorldActionExecutor : MonoBehaviour
 
         active = request;
         error = null;
+
+        if (request.VendingAnimation != null)
+        {
+            if (animator == null || !animator.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out _))
+            {
+                error = "取饮料动画需要 Animator 和 NavMeshAgent 在同一角色对象上";
+                return false;
+            }
+
+            if (!animator.TryGetComponent(out vendingPlayback))
+                vendingPlayback = animator.gameObject.AddComponent<VendingAnimationPlayback>();
+
+            return vendingPlayback.TryBegin(request.VendingAnimation, out error);
+        }
 
         switch (request.Kind)
         {
@@ -203,6 +218,17 @@ public sealed class WorldActionExecutor : MonoBehaviour
             throw new InvalidOperationException(
                 "当前没有正在执行的动作");
 
+        if (active.VendingAnimation != null)
+        {
+            if (!vendingPlayback.Tick(out string error))
+                return false;
+
+            result = error == null
+                ? MakeResult(WorldActionStatus.Success, "已返回 Home，取饮料动画与待机过渡已完成")
+                : MakeResult(WorldActionStatus.Failure, error);
+            return true;
+        }
+
         switch (active.Kind)
         {
             case WorldActionKind.MoveToPOI:
@@ -309,8 +335,13 @@ public sealed class WorldActionExecutor : MonoBehaviour
         // 先使旧回调失效，再停止实际组件
         ++operationVersion;
 
-        if (active != null &&
-            active.Kind == WorldActionKind.MoveToPOI)
+        if (active?.VendingAnimation != null)
+        {
+            vendingPlayback?.Stop();
+            vendingPlayback = null;
+        }
+        else if (active != null &&
+                 active.Kind == WorldActionKind.MoveToPOI)
         {
             character?.CancelCurrent();
         }

@@ -134,6 +134,8 @@ World InstanceId 与会话版本不是同一令牌。资源操作暂无真实中
 | VendingInteractionRunner.Bind(context) / Unbind / TryStart(poiId,out error) / Cancel / IsRunning | 体验绑定上下文，Interactive 后才接受交互；Lua A/B 根据实际动作结果选下一步，B 可在首段 Failure 后请求一次指定备用机；C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
 | VendingFeedback.PlaySuccess / StopSuccess / WorldToastPresenter.Show | 成功反馈可在交互取消时停止。交互失败时 Runner 复用世界提示，清理后可重新提交 |
 
+正式站台绑定 Get 片段时，饮料机流程从 Home 开始，队列全程持有一条取饮料动作。现有 Lua 命令由 C# 播放进度推进。Get 在 30 fps 的第 51 帧对齐所选饮料机，第 90 帧发出原有音效与提示，第 240 帧开始返程，第 310 帧进入 Home 的收步区间。之后约 0.9 秒内，角色根逐步对齐到 Home 的导航位置和朝向；此时导航位置仍独立于角色 Transform。第 450 帧确认二者重合后，用 1.5 秒混合进第 1–155 帧的循环待机。过渡期间队列仍持有取饮料动作，待 Animator 进入待机且过渡结束后返回成功并恢复导航写入，待机从过渡时已播放的位置继续循环。中途取消时，以当前落点恢复导航。主键盘的单独移动与转向入口沿用现有动作。
+
 动作白名单为 MoveToPOI/LookAt/PlayEmote/Speak/Wait。Timeout 要求有限且 0 < t <= 60 秒；Wait 限 0–10 秒；Speak 非空且最多 200 字符；PlayEmote 只允许 Wave/Nod/Interact、时长 0–10 秒且非零，但 Duration 的 NaN 检查仍缺。Animator 当前无这三种表情状态，Speak 当前仅日志。外部模型输出不能直接提交未经验证的参数。
 
 Lua 饮料机体验把进入时的 SessionSnapshot、原世界实例和内容版本交给队列与 Runner 校验。外部命令仍需单独定义来源、授权和参数协议。

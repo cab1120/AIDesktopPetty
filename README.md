@@ -32,7 +32,7 @@
 | Windows 窗口 | IWindowService → WindowsWindowService → Native ABI → x64 DLL；无边框、透明、置顶、拖拽、吸附、穿透和 DPI/显示器查询 | 自检通过不代表全部跨屏/DPI/窗口交互通过 |
 | UI 布局 | DesktopPetLayoutController + Profile 统一登录、折叠、聊天、管理布局 | 世界状态由 WorldCoordinator 独立管理；布局模式不是 World 状态 |
 | 樱町站台 | 180 秒列车/栏杆/六灯循环、Timeline 音频、樱花 VFX、天空、人物材质；Additive 进入/退出与失败恢复 | 业务级列车阶段事件仍未提供 |
-| M2 世界体验 | 欢迎镜头及完成/跳过/中断处理；NavMesh 导航与转身；三个 POI；有界动作队列；饮料机反馈、停留与返回 | Speak 仅日志；交互动画用 Wait 占位；普通 Release 无调试键入口；Lua A 体验上下文校验会话版本 |
+| M2 世界体验 | 欢迎镜头及完成/跳过/中断处理；NavMesh 导航与转身；三个 POI；有界动作队列；正式场景饮料机从 Home 播放完整交互并回到循环待机 | Speak 仅日志；普通 Release 无调试键入口；Lua 体验上下文校验会话版本 |
 | 后续技术 | 当前使用协程、内置资源、NavMeshAgent、Animator 和 Timeline | 未安装 YooAsset、UniTask、Cinemachine、HybridCLR；无自有 asmdef；LLM 驱动 Action、房间、多人是规划 |
 
 ## 环境、配置与启动

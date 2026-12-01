@@ -8,6 +8,7 @@ public sealed class VendingInteractionRunner : MonoBehaviour
     [SerializeField] private WorldPOIRegistry registry;
     [SerializeField] private WorldToastPresenter failureToast;
     [SerializeField] private string homePoiId = "sakuramachi.home";
+    [SerializeField] private AnimationClip getAnimation;
 
     private const string Red = "sakuramachi.vending.red";
     private const string White = "sakuramachi.vending.white";
@@ -35,6 +36,16 @@ public sealed class VendingInteractionRunner : MonoBehaviour
     private bool stayed;
     private bool returnedHome;
     private bool closing;
+    private PresentationPhase presentationPhase;
+
+    private enum PresentationPhase
+    {
+        None,
+        Approach,
+        Interact,
+        Stay,
+        Return
+    }
 
     public bool IsRunning => flow != null;
 
@@ -150,6 +161,17 @@ public sealed class VendingInteractionRunner : MonoBehaviour
             Cancel();
         else if (Time.realtimeSinceStartup >= deadline)
             End(WorldActionStatus.Failure, "交互超时", abort: true);
+        else if (pending?.VendingAnimation != null)
+        {
+            try
+            {
+                AdvancePresentation(pending.VendingAnimation);
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+            }
+        }
     }
 
     private void OnActionFinished(
@@ -160,27 +182,45 @@ public sealed class VendingInteractionRunner : MonoBehaviour
             result.RequestId != pending.RequestId)
             return;
 
-        pending = null;
-
         if (!CanAdvance() || result.Status == WorldActionStatus.Cancelled)
         {
+            pending = null;
             Cancel();
             return;
         }
 
         try
         {
+            if (request.VendingAnimation != null)
+            {
+                if (result.Status == WorldActionStatus.Success)
+                {
+                    AdvancePresentation(request.VendingAnimation);
+                    if (!IsRunning)
+                        return;
+
+                    if (presentationPhase != PresentationPhase.Return)
+                        throw new InvalidOperationException("取饮料动画结束前未收到 Lua 返回 Home 指令");
+
+                    returnedHome = true;
+                }
+
+                presentationPhase = PresentationPhase.None;
+            }
+
+            pending = null;
+
             // Only the matching first approach can authorize the alternate POI.
             if (result.Status == WorldActionStatus.Failure &&
                 request.Kind == WorldActionKind.MoveToPOI &&
-                approachAttempts == 1 && request.POIId == primaryPoiId)
+                approachAttempts == 1 && request.POIId == primaryPoiId && !arrived)
             {
                 primaryApproachFailed = true;
             }
 
             if (result.Status == WorldActionStatus.Success)
             {
-                if (request.Kind == WorldActionKind.MoveToPOI)
+                if (request.Kind == WorldActionKind.MoveToPOI && request.VendingAnimation == null)
                 {
                     if (request.POIId == targetId)
                         arrived = true;
@@ -204,6 +244,31 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         catch (Exception exception)
         {
             Fail(exception);
+        }
+    }
+
+    private void AdvancePresentation(VendingAnimationPlayback.Request animation)
+    {
+        // Lua still advances one logical step at a time while the queue owns the whole clip.
+        while (IsRunning)
+        {
+            switch (presentationPhase)
+            {
+                case PresentationPhase.Approach when animation.Elapsed >= VendingAnimationPlayback.ArrivalTime:
+                    arrived = true;
+                    break;
+                case PresentationPhase.Interact when animation.Elapsed >= VendingAnimationPlayback.ButtonTime:
+                    interacted = true;
+                    break;
+                case PresentationPhase.Stay when animation.Elapsed >= VendingAnimationPlayback.DepartureTime:
+                    stayed = true;
+                    break;
+                default:
+                    return;
+            }
+
+            presentationPhase = PresentationPhase.None;
+            ApplyCommands(flow.OnResult(WorldActionStatus.Success));
         }
     }
 
@@ -273,6 +338,12 @@ public sealed class VendingInteractionRunner : MonoBehaviour
 
         if (goingHome)
         {
+            if (pending?.VendingAnimation != null)
+            {
+                presentationPhase = PresentationPhase.Return;
+                return;
+            }
+
             Enqueue(new WorldActionRequest(
                 WorldActionKind.MoveToPOI, poiId: poiId, timeoutSeconds: 15f));
             return;
@@ -287,9 +358,25 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         if (firstApproach && injectFirstMoveFailure)
             parameter = WorldActionExecutor.VendingFirstMoveFailureForTest;
 #endif
-        Enqueue(new WorldActionRequest(
+        float timeout = getAnimation != null
+            ? getAnimation.length + VendingAnimationPlayback.IdleBlendDuration + 2f
+            : 15f;
+        var request = new WorldActionRequest(
             WorldActionKind.MoveToPOI,
-            poiId: poiId, parameter: parameter, timeoutSeconds: 15f));
+            poiId: poiId, parameter: parameter, timeoutSeconds: timeout);
+
+        if (getAnimation != null)
+        {
+            if (!registry.TryGet(homePoiId, out WorldPOI home, out error))
+                throw new InvalidOperationException(error);
+
+            request.VendingAnimation = new VendingAnimationPlayback.Request(
+                getAnimation, home, poi, faceReturnDirection: poiId == Red);
+        }
+
+        Enqueue(request);
+        if (request.VendingAnimation != null)
+            presentationPhase = PresentationPhase.Approach;
 
         targetId = poiId;
         feedback = nextFeedback;
@@ -307,6 +394,12 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         bool canStay = purpose == "stay" && feedbackPlayed && !stayed;
         if (!canInteract && !canStay)
             throw new InvalidOperationException("当前不允许执行该等待");
+
+        if (pending?.VendingAnimation != null)
+        {
+            presentationPhase = canInteract ? PresentationPhase.Interact : PresentationPhase.Stay;
+            return;
+        }
 
         float duration = (float)seconds;
         float timeout = canInteract ? Mathf.Max(2f, duration + 1f) : duration + 1f;
@@ -351,7 +444,7 @@ public sealed class VendingInteractionRunner : MonoBehaviour
                 End(WorldActionStatus.Success, "已返回 Home", abort: false);
                 return;
             case "Failure":
-                End(WorldActionStatus.Failure, "Lua 结束失败流程", abort: false);
+                End(WorldActionStatus.Failure, "Lua 结束失败流程", abort: pending != null);
                 return;
             case "Cancelled":
                 Cancel();
@@ -394,6 +487,7 @@ public sealed class VendingInteractionRunner : MonoBehaviour
         // CancelAll 会同步触发 ActionFinished，先关闭推进再取消。
         flow = null;
         pending = null;
+        presentationPhase = PresentationPhase.None;
         if (queue != null)
             queue.ActionFinished -= OnActionFinished;
 

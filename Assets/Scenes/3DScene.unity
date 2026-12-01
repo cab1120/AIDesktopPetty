@@ -1385,6 +1385,7 @@ MonoBehaviour:
   registry: {fileID: 282337137}
   failureToast: {fileID: 1092024823}
   homePoiId: sakuramachi.home
+  getAnimation: {fileID: 7966805716030086922, guid: 85f2f5771076bac45985e0e144eaeaa1, type: 3}
 --- !u!1 &564669097
 GameObject:
   m_ObjectHideFlags: 0

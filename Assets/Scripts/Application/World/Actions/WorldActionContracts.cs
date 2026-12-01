@@ -24,6 +24,7 @@ public sealed class WorldActionRequest
     public string Parameter { get; }
     public float DurationSeconds { get; }
     public float TimeoutSeconds { get; }
+    internal VendingAnimationPlayback.Request VendingAnimation { get; set; }
 
     public WorldActionRequest(
         WorldActionKind kind,

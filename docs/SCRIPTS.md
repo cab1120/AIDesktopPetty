@@ -24,12 +24,13 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 | [Character/World/CharacterMoveStatus.cs](<../Assets/Scripts/Character/World/CharacterMoveStatus.cs>) | 导航的 Success/Unreachable/Timeout/Cancelled 结果 |
 | [Character/World/CharacterLookController.cs](<../Assets/Scripts/Character/World/CharacterLookController.cs>) | 行走朝向、原地转向暂停、最终角度对齐与 Agent 旋转恢复 |
 | [Character/World/CharacterAnimationController.cs](<../Assets/Scripts/Character/World/CharacterAnimationController.cs>) | 移动/转身状态到 Animator 参数，停用复位 |
+| [Character/World/VendingAnimationPlayback.cs](<../Assets/Scripts/Character/World/VendingAnimationPlayback.cs>) | 整段取饮料动画、站位与朝向匹配、动画时间点和导航控制权恢复 |
 | [Character/World/Interaction/WorldPOI.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOI.cs>) | 稳定 POI ID、站位、朝向和可用性契约 |
 | [Character/World/Interaction/WorldPOIRegistry.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOIRegistry.cs>) | 世界局部 POI 建索引、唯一性检查、查询与清空 |
 | [Application/World/Actions/WorldActionContracts.cs](<../Assets/Scripts/Application/World/Actions/WorldActionContracts.cs>) | 不可变请求与三态结果，动作白名单枚举 |
 | [Application/World/Actions/WorldActionQueue.cs](<../Assets/Scripts/Application/World/Actions/WorldActionQueue.cs>) | 有界 FIFO、去重、参数检查、超时、取消与终态分发 |
 | [Application/World/Actions/WorldActionExecutor.cs](<../Assets/Scripts/Application/World/Actions/WorldActionExecutor.cs>) | 执行五类本地动作；旧移动回调版本隔离，移动完成还等待最终朝向 |
-| [Application/World/Actions/VendingInteractionRunner.cs](<../Assets/Scripts/Application/World/Actions/VendingInteractionRunner.cs>) | 饮料机 Lua 宿主，校验命令与匹配结果，取消自己持有的请求，运行中失败显示短提示 |
+| [Application/World/Actions/VendingInteractionRunner.cs](<../Assets/Scripts/Application/World/Actions/VendingInteractionRunner.cs>) | 饮料机 Lua 宿主，校验命令与结果，按动画进度推进原阶段，取消自己持有的请求 |
 | [Application/HotUpdate/LuaRuntimeService.cs](<../Assets/Scripts/Application/HotUpdate/LuaRuntimeService.cs>) | 桌面壳持有 LuaEnv，从活动内容包创建和释放 Lua 模块 |
 | [Application/HotUpdate/Editor/HotReleaseExport.cs](<../Assets/Scripts/Application/HotUpdate/Editor/HotReleaseExport.cs>) | 构建并暂存 B001；选定产物版本后可单独导出发布描述 |
 | [Test/HotUpdate/Editor/LuaVendingFaultBuild.cs](<../Assets/Scripts/Test/HotUpdate/Editor/LuaVendingFaultBuild.cs>) | 构建隔离的 C_bad、C_runtime、Bundle 404 与 API 不兼容测试源 |
