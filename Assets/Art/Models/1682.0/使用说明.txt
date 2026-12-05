@@ -10,3 +10,11 @@ Tools > AIDesktopPetty > 1682 > Rebuild character assets 可从 FBX 重新生成
 
 材质使用 PetToon/Improved2。兽耳和尾巴使用其支持颜色贴图的 Body 材质。左右眼各自保留独立材质。
 刘海 UV 遮罩在可见发片上写模板，眼片局部叠色，保留深度遮挡。
+
+3DScene 站台版本
+
+生产入口仍是 Assets/Scenes/3DScene.unity 中的 IrohaActor。
+AIDesktopPet_1682_Station.prefab 使用新角色的 Humanoid Avatar，并沿用场景的 IrohaAnimatorController。
+原有欢迎、导航、动作队列、红白机、长椅和头颈校准仍从原场景组件进入。
+
+StationMaterials 使用 Assets/Scripts/Shaders/Improved2.0 中原来的 Body、Face、Hair 和 Eye Shader，并沿用彩叶 A 材质的 Ramp、色阶和描边宽度。尾巴使用支持贴图的 Body，保留原尾巴 A 的 Ramp 和描边。刘海遮罩和独立眼片沿用本目录 Shaders 下的局部变体。
