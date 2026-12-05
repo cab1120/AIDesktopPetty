@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 741e488590e5439abef2f2045c3a12ab, type: 3}
+  m_Name: Stretch
+  m_EditorClassIdentifier: 
+  input: 0
+  clip: {fileID: 7966805716030086922, guid: 0e320bd4b0b383e4f8ae2e3f5fdebd7a, type: 3}
+  target: {fileID: 5029576504980793731, guid: 57fb4b8e1c12ed143aa4a114ff0feee3, type: 3}
+  source: {fileID: 0}
+  mappings: []
+  adjustments:
+  - path: Character Rig/Root/Hips
+    space: 1
+    degrees: {x: 0, y: 0, z: 0}
+    position: {x: 0, y: 1.0099559, z: 0}
+  rootOffset: {x: 0, y: 0, z: 0}
+  translationScale: 1
+  yaw: 0
+  headDegrees: {x: 0, y: 0, z: 0}
+  neckDegrees: {x: 0, y: 0, z: 0}
+  chestDegrees: {x: 0, y: 0, z: 0}
+  headReference: 0
+  neckReference: 0
+  headLiftCm: 0
+  neckLiftShare: 0.5
+  fingerStrength: 0.65
+  handSpacing: 1
+  sourceFootPositions: 0
+  groundFeet: 0
+  lockFootContacts: 0
+  groundHeight: 0
+  ankleHeightCm: 8
+  contactHeightCm: 3
+  contactSpeedCm: 20
+  firstFrame: 0
+  lastFrame: -1
+  frameStep: 1
+  loopOutput: 0
+  outputName: Stretch

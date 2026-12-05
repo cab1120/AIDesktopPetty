@@ -314,6 +314,9 @@ public sealed class WorldActionQueue : MonoBehaviour
                 break;
 
             case WorldActionKind.PlayEmote:
+                if (request.Choreography != null)
+                    break;
+
                 if (request.Parameter != "Wave" &&
                     request.Parameter != "Nod" &&
                     request.Parameter != "Interact")

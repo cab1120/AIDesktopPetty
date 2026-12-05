@@ -21,15 +21,6 @@ public sealed class CharacterAnimationController : MonoBehaviour
 
     private static readonly int SpeedId =
         Animator.StringToHash("Speed");
-    
-    [SerializeField]
-    private CharacterLookController lookController;
-
-    private static readonly int TurningId =
-        Animator.StringToHash("IsTurning");
-
-    private static readonly int TurnDirectionId =
-        Animator.StringToHash("TurnDirection");
 
 
     private void Update()
@@ -62,19 +53,6 @@ public sealed class CharacterAnimationController : MonoBehaviour
             isWalking ? 1f : 0f,
             transitionDampTime,
             Time.deltaTime);
-        
-        
-        bool isTurning =
-            lookController != null &&
-            lookController.IsTurningInPlace;
-
-        float direction = isTurning
-            ? lookController.TurnDirection
-            : 0f;
-
-        animator.SetBool(TurningId, isTurning);
-        animator.SetFloat(TurnDirectionId, direction);
-
     }
 
 
@@ -95,11 +73,8 @@ public sealed class CharacterAnimationController : MonoBehaviour
             return;
 
         // 恢复 Idle / Walk 的速度
+        isWalking = false;
         animator.SetFloat(SpeedId, 0f);
-
-        // 清除左右转身状态
-        animator.SetBool(TurningId, false);
-        animator.SetFloat(TurnDirectionId, 0f);
     }
 
 

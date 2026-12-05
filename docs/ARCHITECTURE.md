@@ -121,7 +121,7 @@ Explore 提交后，Coordinator 再次验证原 Scope，经 RuntimeBindings → 
 | SakuramachiExperienceController | 欢迎、角色、POI 与动作开放；停用先关闭阶段，再取消 Runner/Queue、解绑欢迎、停角色、清 Registry |
 | WelcomeSequenceController | 相机位置/旋转/FOV 快照，独立 Pose/Timeline，回镜头协程；世界退出 Abort 不发送成功 |
 | CharacterFacade / Navigator | 角色激活与单条 NavMeshAgent 移动；路径/采样/到达/不可达/超时/取消，停用停止并禁用 Agent |
-| CharacterLookController / AnimationController | 独占 Y 轴旋转，转向暂停/恢复导航；映射 Speed/IsTurning/TurnDirection，停用复位 |
+| CharacterLookController / AnimationController | 普通导航时分别控制 Y 轴朝向与 Animator 的 Speed。大角度转向仍可暂停导航 |
 | WorldPOI / Registry | 世界局部稳定 ID 到 StandPoint/LookTarget 映射，重复 ID 拒绝，停用清索引；LookTarget 读取 Y 角 |
 | WorldActionQueue / Executor | 有界 FIFO、RequestId/重复移动去重、超时/取消、三态终结；旧移动回调用 operationVersion 拒绝 |
 | VendingInteractionRunner / Feedback / Toast | 逐条提交移动、交互、停留、返回；只有匹配请求成功才反馈并推进，取消先关闭流程 |

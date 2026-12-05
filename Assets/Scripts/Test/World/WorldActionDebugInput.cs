@@ -1,4 +1,5 @@
 
+using AIDesktopPetty.Art.Scenes;
 using UnityEngine;
 
 public sealed class WorldActionDebugInput : MonoBehaviour
@@ -11,6 +12,8 @@ public sealed class WorldActionDebugInput : MonoBehaviour
     [Header("M2-05 完整交互")]
     [SerializeField]
     private VendingInteractionRunner vendingRunner;
+
+    [SerializeField] private SakuramachiActorActions actorActions;
     
     [SerializeField]
     private WelcomeSequenceController welcome;
@@ -24,11 +27,14 @@ public sealed class WorldActionDebugInput : MonoBehaviour
     private const string RedVendingId =
         "sakuramachi.vending.red";
 
-    private const string WhiteVendingId =
-        "sakuramachi.vending.white";
-
     private const string HomeId =
         "sakuramachi.home";
+
+    private static readonly KeyCode[] CharacterActionKeys =
+    {
+        KeyCode.Alpha1, KeyCode.Keypad1, KeyCode.Alpha2, KeyCode.Keypad2,
+        KeyCode.Alpha3, KeyCode.Keypad3, KeyCode.Alpha4, KeyCode.Keypad4
+    };
 
     private void OnEnable()
     {
@@ -160,25 +166,23 @@ public sealed class WorldActionDebugInput : MonoBehaviour
 #endif
 
         // 取消优先级最高，完整交互中也必须生效
-        if (Pressed(KeyCode.Alpha4, KeyCode.Keypad4))
+        if (Pressed(KeyCode.Alpha0, KeyCode.Keypad0))
         {
             CancelAction();
             return;
         }
 
-        // -------------------------------------------------
-        // 小键盘 1 / 2：完整饮料机交互
-        // -------------------------------------------------
-
-        if (Input.GetKeyDown(KeyCode.Keypad1))
+        foreach (KeyCode key in CharacterActionKeys)
         {
-            StartVendingInteraction(RedVendingId);
-            return;
-        }
+            if (!Input.GetKeyDown(key))
+                continue;
 
-        if (Input.GetKeyDown(KeyCode.Keypad2))
-        {
-            StartVendingInteraction(WhiteVendingId);
+            bool injectFailure = false;
+#if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
+            injectFailure = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+#endif
+            if (!TryDispatchCharacterKey(key, out string error, injectFailure))
+                Debug.LogWarning("[M2] 场景动作未启动：" + error, this);
             return;
         }
 
@@ -188,24 +192,7 @@ public sealed class WorldActionDebugInput : MonoBehaviour
             return;
         }
 
-        // -------------------------------------------------
-        // 主键盘 1 / 2：单独导航
-        // -------------------------------------------------
-
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-        {
-            Move(RedVendingId);
-        }
-        else if (Input.GetKeyDown(KeyCode.Alpha2))
-        {
-            Move(WhiteVendingId);
-        }
-
-        // -------------------------------------------------
-        // 3：回到 Home
-        // -------------------------------------------------
-
-        else if (Pressed(KeyCode.Alpha3, KeyCode.Keypad3))
+        if (Input.GetKeyDown(KeyCode.Home))
         {
             Move(HomeId);
         }
@@ -318,47 +305,48 @@ public sealed class WorldActionDebugInput : MonoBehaviour
     }
 
     // =====================================================
-    // 完整饮料机交互
+    // 检查用按键只转发至站台动作入口
     // =====================================================
 
-    private void StartVendingInteraction(string poiId)
+    internal bool TryDispatchCharacterKey(KeyCode key, out string error, bool injectFailure = false)
     {
-        if (vendingRunner == null ||
-            !vendingRunner.isActiveAndEnabled)
+        SakuramachiActorAction action;
+        switch (key)
         {
-            Debug.LogWarning(
-                "[M2] VendingInteractionRunner 未绑定或未启用");
-            return;
+            case KeyCode.Alpha1:
+            case KeyCode.Keypad1:
+                action = SakuramachiActorAction.BuyRed;
+                break;
+            case KeyCode.Alpha2:
+            case KeyCode.Keypad2:
+                action = SakuramachiActorAction.BuyWhite;
+                break;
+            case KeyCode.Alpha3:
+            case KeyCode.Keypad3:
+                action = SakuramachiActorAction.Stretch;
+                break;
+            case KeyCode.Alpha4:
+            case KeyCode.Keypad4:
+                action = SakuramachiActorAction.Sit;
+                break;
+            default:
+                error = "按键未绑定场景动作";
+                return false;
         }
 
-        if (vendingRunner.IsRunning)
+        if (actorActions == null)
         {
-            Debug.LogWarning(
-                "[M2] 已有饮料机交互正在执行");
-            return;
+            error = "站台动作入口未绑定";
+            return false;
         }
 
-        string error;
-        bool started;
+        bool started = actorActions.TryStart(action, injectFailure, out error);
 #if AIDP_LUA_TEST_PROFILE && DEVELOPMENT_BUILD
-        bool inject = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        started = inject
-            ? vendingRunner.TryStartWithFirstMoveFailureForTest(poiId, out error)
-            : vendingRunner.TryStart(poiId, out error);
-        if (started)
-            faultLabelUntil = inject ? Time.realtimeSinceStartup + 6f : 0f;
-#else
-        started = vendingRunner.TryStart(poiId, out error);
+        if (started && injectFailure &&
+            (action == SakuramachiActorAction.BuyRed || action == SakuramachiActorAction.BuyWhite))
+            faultLabelUntil = Time.realtimeSinceStartup + 6f;
 #endif
-        if (!started)
-        {
-            Debug.LogWarning(
-                "[Vending] 启动失败：" + error);
-            return;
-        }
-
-        Debug.Log(
-            $"[Vending] 开始完整交互：{poiId}");
+        return started;
     }
 
     // =====================================================

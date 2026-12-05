@@ -15,7 +15,7 @@ public sealed class WorldActionExecutor : MonoBehaviour
     private int operationVersion;
     private bool emotePlaying;
     private bool arrivalNotified;
-    private VendingAnimationPlayback vendingPlayback;
+    private CharacterActionPlayback choreography;
 
 
     private static readonly int LocomotionHash =
@@ -49,18 +49,18 @@ public sealed class WorldActionExecutor : MonoBehaviour
         active = request;
         error = null;
 
-        if (request.VendingAnimation != null)
+        if (request.Choreography != null)
         {
             if (animator == null || !animator.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out _))
             {
-                error = "取饮料动画需要 Animator 和 NavMeshAgent 在同一角色对象上";
+                error = "场景动作需要 Animator 和 NavMeshAgent 在同一角色对象上";
                 return false;
             }
 
-            if (!animator.TryGetComponent(out vendingPlayback))
-                vendingPlayback = animator.gameObject.AddComponent<VendingAnimationPlayback>();
+            if (!animator.TryGetComponent(out choreography))
+                choreography = animator.gameObject.AddComponent<CharacterActionPlayback>();
 
-            return vendingPlayback.TryBegin(request.VendingAnimation, out error);
+            return choreography.TryBegin(request.Choreography, out error);
         }
 
         switch (request.Kind)
@@ -218,13 +218,13 @@ public sealed class WorldActionExecutor : MonoBehaviour
             throw new InvalidOperationException(
                 "当前没有正在执行的动作");
 
-        if (active.VendingAnimation != null)
+        if (active.Choreography != null)
         {
-            if (!vendingPlayback.Tick(out string error))
+            if (!choreography.Tick(out string error))
                 return false;
 
             result = error == null
-                ? MakeResult(WorldActionStatus.Success, "已返回 Home，取饮料动画与待机过渡已完成")
+                ? MakeResult(WorldActionStatus.Success, "场景动作已完成并回到待机")
                 : MakeResult(WorldActionStatus.Failure, error);
             return true;
         }
@@ -335,10 +335,10 @@ public sealed class WorldActionExecutor : MonoBehaviour
         // 先使旧回调失效，再停止实际组件
         ++operationVersion;
 
-        if (active?.VendingAnimation != null)
+        if (active?.Choreography != null)
         {
-            vendingPlayback?.Stop();
-            vendingPlayback = null;
+            choreography?.Stop();
+            choreography = null;
         }
         else if (active != null &&
                  active.Kind == WorldActionKind.MoveToPOI)

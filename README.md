@@ -32,7 +32,7 @@
 | Windows 窗口 | IWindowService → WindowsWindowService → Native ABI → x64 DLL；无边框、透明、置顶、拖拽、吸附、穿透和 DPI/显示器查询 | 自检通过不代表全部跨屏/DPI/窗口交互通过 |
 | UI 布局 | DesktopPetLayoutController + Profile 统一登录、折叠、聊天、管理布局 | 世界状态由 WorldCoordinator 独立管理；布局模式不是 World 状态 |
 | 樱町站台 | 180 秒列车/栏杆/六灯循环、Timeline 音频、樱花 VFX、天空、人物材质；Additive 进入/退出与失败恢复 | 业务级列车阶段事件仍未提供 |
-| M2 世界体验 | 欢迎镜头及完成/跳过/中断处理；NavMesh 导航与转身；三个 POI；有界动作队列；正式场景饮料机从 Home 播放完整交互并回到循环待机 | Speak 仅日志；普通 Release 无调试键入口；Lua 体验上下文校验会话版本 |
+| M2 世界体验 | 欢迎镜头、NavMesh 导航与转身、有界动作队列。站台角色可从 Home 播放红机、白机、伸懒腰和坐长椅四个动作，再回到循环待机 | Speak 仅日志。调试键在 Editor 和 Development Player 启用 |
 | 后续技术 | 当前使用协程、内置资源、NavMeshAgent、Animator 和 Timeline | 未安装 YooAsset、UniTask、Cinemachine、HybridCLR；无自有 asmdef；LLM 驱动 Action、房间、多人是规划 |
 
 ## 环境、配置与启动
@@ -46,7 +46,7 @@
 3. 保留 [DefaultCharacterPrompt.json](Assets/StreamingAssets/DefaultCharacterPrompt.json)。启动时验证文件存在且非空；初次创建默认角色时将 JSON 写入库，修改文件不会自动覆盖已存在角色。
 4. 首次启动默认账号为 DefaultUser / 123456，角色 DefaultCharacter，权限 Admin。登录页会预填；使用已有库时输入已有账号和角色。这是开发默认行为，用户决定后续安全阶段加固。
 5. 登录后通过世界入口进入樱町，返回操作经 WorldCoordinator；WorldCatalog/Definition/Presentation 配置位于 Assets/Config/Worlds，当前 worldId 为 sakuramachi、世界窗口 1280×720。进入前暂停主动气泡并保存桌面表现，退出成功后恢复。
-6. 世界提交后自动进入欢迎 Intro，恢复镜头后才开放 Interactive。Editor/Development 中主键盘 1/2 移动到红/白饮料机，小键盘 1/2 执行完整交互，3 回 Home，4 取消；当前没有已接通的跳过按钮，独立场景调试条件见 M2 移交。
+6. 世界提交后自动进入欢迎 Intro，恢复镜头后才开放 Interactive。在 Editor/Development 中，从 Home 的 Idea 待机按主键盘或小键盘 `1` 试红机、`2` 试白机、`3` 伸懒腰、`4` 坐长椅。按 `0` 取消，按 `Home` 请求返回 Home。独立场景调试条件见 M2 移交。
 7. Editor 检查 UI/数据；构建 Windows x86_64 Player 检查真正的桌面窗口。Editor 不能替代 Windows Player 原生窗口验证。
 
 | 配置项 | 含义与默认值 |
@@ -59,6 +59,14 @@
 | timeoutSeconds | 单次 HTTP 超时默认 30 秒，有效正值限制到 1–120 秒；一轮可能有多次请求，不是整轮 30 秒 |
 
 缺 config.json 影响 AI 请求；数据库/默认 Prompt 初始化失败才会通过 AppInitializer.StartupError 阻断登录。Windows Player 配置位于输出的 `<程序名>_Data/StreamingAssets`。默认值不证明服务端账号已开通对应模型。
+
+## 在 Unity 中校准站台角色头颈
+
+如果要按**单条动作**或**逐根骨骼**调整，打开 [Unity 动作重定向工作台说明书](docs/MOTION_RETARGET_WORKBENCH.md)。
+
+1. 打开 `Tools > AIDesktopPetty > 头颈校准`。窗口默认选中 [Iroha 的校准配置](Assets/Config/Worlds/IrohaHeadNeckCalibration.asset)，可以停靠在 Game 视图旁边。
+2. 从 `SampleScene` 进入 Play Mode，进入樱町并等角色回到 Home 的 Idea 待机。默认**头部侧倾 Z 为 +9°**，以 Idea 首帧为基准。每次调几度，接着按需调俯仰 X、偏航 Y 或颈部。取消勾选「启用校准」可对照原姿态。
+3. 在待机和动作中观察效果，再点「保存配置」。同一份配置会作用于 `3DScene` 的 Iroha 在待机、过渡和动作中的头颈。动作中原有的转头和点头会继续播放。原始 FBX 可以继续用于其他角色。
 
 ## 普通聊天核心链路（M0 基线）
 

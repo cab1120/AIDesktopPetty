@@ -131,10 +131,15 @@ World InstanceId 与会话版本不是同一令牌。资源操作暂无真实中
 | TryEnqueue(request,out error) / PendingCount / IsBusy / IsAccepting | true 表示接受；等待上限默认 4，执行中另算一条；同激活期 RequestId 不复用，相同目标移动拒绝重复 |
 | CancelCurrent / CancelRequest / CancelAll / ActionFinished | 取消当前、指定请求或全部；Runner 仅取消自己持有的请求。ActionFinished 发布三态结果并隔离监听异常 |
 | WorldActionExecutor.Begin / Tick / Cancel | Begin 启动；Tick 返回是否形成终态；Cancel 停导航/转向并恢复动作动画；仅五种枚举动作 |
-| VendingInteractionRunner.Bind(context) / Unbind / TryStart(poiId,out error) / Cancel / IsRunning | 体验绑定上下文，Interactive 后才接受交互；Lua A/B 根据实际动作结果选下一步，B 可在首段 Failure 后请求一次指定备用机；C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
+| SakuramachiActorActions.IsInIdea / TryStart(action,out error) | 四个角色动作共用的入口。只在队列空闲且 Animator 实际在播稳定的 Idea 时接受，取消后的过渡期间也保持关闭 |
+| VendingInteractionRunner.Bind(context) / Unbind / Cancel / IsRunning | 由角色动作入口启动。Lua A/B 根据购买步骤结果选下一步，B 可在首段 Failure 后请求一次指定备用机。C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
 | VendingFeedback.PlaySuccess / StopSuccess / WorldToastPresenter.Show | 成功反馈可在交互取消时停止。交互失败时 Runner 复用世界提示，清理后可重新提交 |
 
-正式站台绑定 Get 片段时，饮料机流程从 Home 开始，队列全程持有一条取饮料动作。现有 Lua 命令由 C# 播放进度推进。Get 在 30 fps 的第 51 帧对齐所选饮料机，第 90 帧发出原有音效与提示，第 240 帧开始返程，第 310 帧进入 Home 的收步区间。之后约 0.9 秒内，角色根逐步对齐到 Home 的导航位置和朝向；此时导航位置仍独立于角色 Transform。第 450 帧确认二者重合后，用 1.5 秒混合进第 1–155 帧的循环待机。过渡期间队列仍持有取饮料动作，待 Animator 进入待机且过渡结束后返回成功并恢复导航写入，待机从过渡时已播放的位置继续循环。中途取消时，以当前落点恢复导航。主键盘的单独移动与转向入口沿用现有动作。
+站台进入互动后，调用 `SakuramachiActorActions.TryStart` 可请求红机、白机、伸懒腰或坐长椅。Editor 和 Development Player 的主键盘与小键盘 1–4 都转发到这个入口，0 取消当前动作，Home 请求回起点。角色动作入口统一判断待机准入，Lua 按片段时间推进购买步骤。
+
+四个动作在 Home 从循环 `Idea2.0` 开始，入场和回待机各混合 2.4 秒。入场混合先把姿态过渡到片段首帧，随后播放完整片段。伸懒腰锁住角色根位置，用 Humanoid IK 保持起始脚部的世界位置和角度，回待机时逐渐释放约束。饮料机和长椅使用素材的根运动，回 Home 时对齐导航位置和朝向。混合结束后才释放请求和导航写入权。
+
+两个售卖机用各自的 30 fps 片段推进同一 Lua 购买流程。红机在第 79 帧触发反馈，白机在第 90 帧触发反馈。红机和长椅先检查附近导航路径，再对齐按面板或椅面量出的场景锚点。长椅使用 `sakuramachi.bench`，完整播放走过去、坐下、起身和返回。普通导航和 LookAt 仍由角色朝向控制器处理。
 
 动作白名单为 MoveToPOI/LookAt/PlayEmote/Speak/Wait。Timeout 要求有限且 0 < t <= 60 秒；Wait 限 0–10 秒；Speak 非空且最多 200 字符；PlayEmote 只允许 Wave/Nod/Interact、时长 0–10 秒且非零，但 Duration 的 NaN 检查仍缺。Animator 当前无这三种表情状态，Speak 当前仅日志。外部模型输出不能直接提交未经验证的参数。
 

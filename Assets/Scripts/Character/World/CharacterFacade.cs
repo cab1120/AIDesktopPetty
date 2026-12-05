@@ -10,7 +10,7 @@ public sealed class CharacterFacade : MonoBehaviour
     public bool IsReady =>
         navigator != null && navigator.IsReady;
 
-    public bool TryActivate(out string error)
+    public bool TryActivate(out string error, Transform startPoint = null)
     {
         if (navigator == null)
         {
@@ -18,7 +18,7 @@ public sealed class CharacterFacade : MonoBehaviour
             return false;
         }
 
-        if (!navigator.TryInitialize(out error))
+        if (!navigator.TryInitialize(out error, startPoint))
             return false;
 
         if (lookController == null ||

@@ -72,12 +72,13 @@ namespace AIDesktopPetty.Art.Scenes
             }
 
             // 角色与 POI 已经处于加载后的世界中。
-            if (!character.TryActivate(out error))
+            if (!registry.TryBuild(out error))
                 return false;
 
-            if (!registry.TryBuild(out error))
+            if (!registry.TryGet(SakuramachiActorActions.HomeId, out WorldPOI home, out error) ||
+                !character.TryActivate(out error, home.StandPoint))
             {
-                character.Deactivate();
+                registry.Clear();
                 return false;
             }
 

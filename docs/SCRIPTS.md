@@ -12,7 +12,7 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 
 ## M2 欢迎、角色、POI 与动作
 
-本阶段新增 19 份脚本；运行链路、场景接线与验证边界见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。3DScene 已挂欢迎、Experience、角色、三个 POI 和动作/反馈组件；WorldActionDebugInput 已启用且 standaloneTestMode=0，欢迎调试组件禁用，WorldPOIDebugInput 未挂载。调试键只在 Editor/Development 工作。
+M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。当前 3DScene 的 POI 包括 Home、红白饮料机和长椅。WorldActionDebugInput 在 Editor 和 Development Player 启用，正式场景设为 standaloneTestMode=0。
 
 | 文件 | 含义、调用关系与限制 |
 | --- | --- |
@@ -23,8 +23,12 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 | [Character/World/CharacterNavigator.cs](<../Assets/Scripts/Character/World/CharacterNavigator.cs>) | NavMesh 采样、完整路径、超时/到达/取消与短距离速度调整 |
 | [Character/World/CharacterMoveStatus.cs](<../Assets/Scripts/Character/World/CharacterMoveStatus.cs>) | 导航的 Success/Unreachable/Timeout/Cancelled 结果 |
 | [Character/World/CharacterLookController.cs](<../Assets/Scripts/Character/World/CharacterLookController.cs>) | 行走朝向、原地转向暂停、最终角度对齐与 Agent 旋转恢复 |
-| [Character/World/CharacterAnimationController.cs](<../Assets/Scripts/Character/World/CharacterAnimationController.cs>) | 移动/转身状态到 Animator 参数，停用复位 |
-| [Character/World/VendingAnimationPlayback.cs](<../Assets/Scripts/Character/World/VendingAnimationPlayback.cs>) | 整段取饮料动画、站位与朝向匹配、动画时间点和导航控制权恢复 |
+| [Character/World/CharacterAnimationController.cs](<../Assets/Scripts/Character/World/CharacterAnimationController.cs>) | 将导航速度映射为 Animator 的 Speed 并在停用时复位 |
+| [Character/World/HeadNeckCalibration.cs](<../Assets/Scripts/Character/World/HeadNeckCalibration.cs>) | 在 Animator 求值后沿模型坐标轴旋转 Humanoid 的 Neck 和 Head；下一帧求值前撤销上一帧偏移 |
+| [Character/World/HeadNeckCalibrationProfile.cs](<../Assets/Scripts/Character/World/HeadNeckCalibrationProfile.cs>) | 保存角色共用的头颈角度和开关，站台 Iroha 引用独立配置资产 |
+| [Editor/HeadNeckCalibrationWindow.cs](<../Assets/Scripts/Editor/HeadNeckCalibrationWindow.cs>) | `Tools > AIDesktopPetty > 头颈校准`，支持 Play Mode 对照调节和保存配置 |
+| [Character/World/CharacterActionPlayback.cs](<../Assets/Scripts/Character/World/CharacterActionPlayback.cs>) | 混合进出待机，播放根运动，匹配站位及朝向，伸懒腰时保持脚部接触 |
+| [Art/Scenes/SakuramachiActorActions.cs](<../Assets/Scripts/Art/Scenes/SakuramachiActorActions.cs>) | 四个角色动作共用的入口，检查稳定的 Idea 与队列状态 |
 | [Character/World/Interaction/WorldPOI.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOI.cs>) | 稳定 POI ID、站位、朝向和可用性契约 |
 | [Character/World/Interaction/WorldPOIRegistry.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOIRegistry.cs>) | 世界局部 POI 建索引、唯一性检查、查询与清空 |
 | [Application/World/Actions/WorldActionContracts.cs](<../Assets/Scripts/Application/World/Actions/WorldActionContracts.cs>) | 不可变请求与三态结果，动作白名单枚举 |
@@ -40,7 +44,7 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 | [Application/World/Actions/WorldToastPresenter.cs](<../Assets/Scripts/Application/World/Actions/WorldToastPresenter.cs>) | 世界临时提示淡入/淡出和停用清理 |
 | [Test/World/WelcomeSequenceDebugInput.cs](<../Assets/Scripts/Test/World/WelcomeSequenceDebugInput.cs>) | Editor/Development 欢迎调试键；当前 3DScene 组件禁用 |
 | [Test/World/WorldPOIDebugInput.cs](<../Assets/Scripts/Test/World/WorldPOIDebugInput.cs>) | POI 导航调试入口；当前 3DScene 未挂载 |
-| [Test/World/WorldActionDebugInput.cs](<../Assets/Scripts/Test/World/WorldActionDebugInput.cs>) | Editor/Development 动作与饮料机键盘入口；正式世界 standaloneTestMode=0 |
+| [Test/World/WorldActionDebugInput.cs](<../Assets/Scripts/Test/World/WorldActionDebugInput.cs>) | Editor 和 Development Player 的数字键适配层。1 红机、2 白机、3 伸懒腰、4 坐长椅，0 取消，Home 回起点 |
 
 ## M1 世界生命周期、表现与验收
 

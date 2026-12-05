@@ -84,7 +84,7 @@ public sealed class CharacterNavigator : MonoBehaviour
     }
 
     // 只在场景 NavMesh 已经可用时调用
-    public bool TryInitialize(out string error)
+    public bool TryInitialize(out string error, Transform startPoint = null)
     {
         if (agent == null)
             agent = GetComponent<NavMeshAgent>();
@@ -106,9 +106,10 @@ public sealed class CharacterNavigator : MonoBehaviour
         };
 
         Vector3 oldPosition = transform.position;
+        Vector3 samplePosition = startPoint != null ? startPoint.position : oldPosition;
 
         if (!NavMesh.SamplePosition(
-                oldPosition, out NavMeshHit hit,
+                samplePosition, out NavMeshHit hit,
                 initialSnapDistance, filter))
         {
             error = "角色附近没有匹配 Agent Type 的 NavMesh";

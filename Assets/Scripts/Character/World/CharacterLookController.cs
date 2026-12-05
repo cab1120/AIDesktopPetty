@@ -44,32 +44,6 @@ public sealed class CharacterLookController : MonoBehaviour
 
     // 防止在临界角度附近反复暂停/恢复
     private bool holdingForTurn;
-    
-    /// <summary>
-    /// 当前是否需要播放原地转身动画。
-    /// </summary>
-    public bool IsTurningInPlace
-    {
-        get
-        {
-            if (!activated)
-                return false;
-
-            bool turningState =
-                holdingForTurn ||
-                mode == TurnMode.Look ||
-                (mode == TurnMode.Approach && positionArrived);
-
-            return turningState &&
-                   Mathf.Abs(TurnDirection) > 0.01f;
-        }
-    }
-
-    /// <summary>
-    /// 本帧实际转向方向：
-    /// -1 左转，0 不转，+1 右转。
-    /// </summary>
-    public float TurnDirection { get; private set; }
 
     private void Awake()
     {
@@ -215,7 +189,6 @@ public sealed class CharacterLookController : MonoBehaviour
 
     private void LateUpdate()
     {
-        TurnDirection = 0f;
         
         if (!activated || agent == null ||
             !agent.isActiveAndEnabled ||
@@ -376,15 +349,6 @@ public sealed class CharacterLookController : MonoBehaviour
             desiredYaw,
             speed * Time.deltaTime);
 
-        // DeltaAngle 会处理 0/360 度边界
-        float rotatedAngle = Mathf.DeltaAngle(
-            currentYaw, nextYaw);
-
-        TurnDirection =
-            Mathf.Abs(rotatedAngle) > 0.01f
-                ? Mathf.Sign(rotatedAngle)
-                : 0f;
-
         // 仍由 LookController 控制 Actor 朝向
         transform.rotation = Quaternion.Euler(
             0f, nextYaw, 0f);
@@ -463,7 +427,6 @@ public sealed class CharacterLookController : MonoBehaviour
 
     public void Cancel()
     {
-        TurnDirection = 0f;
         
         // 释放转身暂停，避免下一次移动卡住。
         navigator?.SetTurningHold(false);

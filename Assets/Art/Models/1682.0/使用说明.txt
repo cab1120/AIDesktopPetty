@@ -1,0 +1,12 @@
+1682.0 角色与动作预览
+
+打开 AnimationPreview.unity 后进入 Play。
+1 红机，2 白机，3 伸懒腰，4 坐长椅。0 切回 Idea2.0 待机。画面按钮可执行相同操作。
+
+AIDesktopPet_1682.prefab 保留 Humanoid Avatar，用于骨骼映射和后续重定向。
+AIDesktopPet_1682_Playback.prefab 使用项目动作工作台生成的逐骨曲线，供预览场景直接播放。
+RetargetProfiles 保存五段动作的工作台配置和基于待机脚部高度测得的骨盆校正。原始动作来自 Art/Animations/Test。
+Tools > AIDesktopPetty > 1682 > Rebuild character assets 可从 FBX 重新生成材质、Prefab、动作和预览场景。
+
+材质使用 PetToon/Improved2。兽耳和尾巴使用其支持颜色贴图的 Body 材质。左右眼各自保留独立材质。
+刘海 UV 遮罩在可见发片上写模板，眼片局部叠色，保留深度遮挡。
