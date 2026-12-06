@@ -39,6 +39,7 @@ namespace AIDesktopPetty.Editor.MotionRetarget
         [SerializeField] internal AnimationClip clip;
         [SerializeField] internal GameObject target;
         [SerializeField] internal GameObject source;
+        [SerializeField, HideInInspector] internal string sourceVersion;
         [SerializeField] internal List<BoneMapping> mappings = new List<BoneMapping>();
         [SerializeField] internal List<BoneAdjustment> adjustments = new List<BoneAdjustment>();
 

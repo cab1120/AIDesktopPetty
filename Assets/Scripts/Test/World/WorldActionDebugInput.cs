@@ -33,7 +33,8 @@ public sealed class WorldActionDebugInput : MonoBehaviour
     private static readonly KeyCode[] CharacterActionKeys =
     {
         KeyCode.Alpha1, KeyCode.Keypad1, KeyCode.Alpha2, KeyCode.Keypad2,
-        KeyCode.Alpha3, KeyCode.Keypad3, KeyCode.Alpha4, KeyCode.Keypad4
+        KeyCode.Alpha3, KeyCode.Keypad3, KeyCode.Alpha4, KeyCode.Keypad4,
+        KeyCode.Keypad5, KeyCode.Keypad6, KeyCode.Keypad7, KeyCode.Keypad8, KeyCode.Keypad9
     };
 
     private void OnEnable()
@@ -201,11 +202,11 @@ public sealed class WorldActionDebugInput : MonoBehaviour
         // 5 / 6：单独 LookAt
         // -------------------------------------------------
 
-        else if (Pressed(KeyCode.Alpha5, KeyCode.Keypad5))
+        else if (Input.GetKeyDown(KeyCode.Alpha5))
         {
             Look(RedVendingId);
         }
-        else if (Pressed(KeyCode.Alpha6, KeyCode.Keypad6))
+        else if (Input.GetKeyDown(KeyCode.Alpha6))
         {
             Look(HomeId);
         }
@@ -214,7 +215,7 @@ public sealed class WorldActionDebugInput : MonoBehaviour
         // 7：Wait
         // -------------------------------------------------
 
-        else if (Pressed(KeyCode.Alpha7, KeyCode.Keypad7))
+        else if (Input.GetKeyDown(KeyCode.Alpha7))
         {
             Submit(new WorldActionRequest(
                 WorldActionKind.Wait,
@@ -226,7 +227,7 @@ public sealed class WorldActionDebugInput : MonoBehaviour
         // 8：Speak
         // -------------------------------------------------
 
-        else if (Pressed(KeyCode.Alpha8, KeyCode.Keypad8))
+        else if (Input.GetKeyDown(KeyCode.Alpha8))
         {
             Submit(new WorldActionRequest(
                 WorldActionKind.Speak,
@@ -237,7 +238,7 @@ public sealed class WorldActionDebugInput : MonoBehaviour
         // 9：PlayEmote
         // -------------------------------------------------
 
-        else if (Pressed(KeyCode.Alpha9, KeyCode.Keypad9))
+        else if (Input.GetKeyDown(KeyCode.Alpha9))
         {
             Submit(new WorldActionRequest(
                 WorldActionKind.PlayEmote,
@@ -328,6 +329,21 @@ public sealed class WorldActionDebugInput : MonoBehaviour
             case KeyCode.Alpha4:
             case KeyCode.Keypad4:
                 action = SakuramachiActorAction.Sit;
+                break;
+            case KeyCode.Keypad5:
+                action = SakuramachiActorAction.Creative;
+                break;
+            case KeyCode.Keypad6:
+                action = SakuramachiActorAction.Lonely;
+                break;
+            case KeyCode.Keypad7:
+                action = SakuramachiActorAction.Protective;
+                break;
+            case KeyCode.Keypad8:
+                action = SakuramachiActorAction.Soft;
+                break;
+            case KeyCode.Keypad9:
+                action = SakuramachiActorAction.SlightlyHappy;
                 break;
             default:
                 error = "按键未绑定场景动作";

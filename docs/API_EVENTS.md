@@ -131,15 +131,19 @@ World InstanceId 与会话版本不是同一令牌。资源操作暂无真实中
 | TryEnqueue(request,out error) / PendingCount / IsBusy / IsAccepting | true 表示接受；等待上限默认 4，执行中另算一条；同激活期 RequestId 不复用，相同目标移动拒绝重复 |
 | CancelCurrent / CancelRequest / CancelAll / ActionFinished | 取消当前、指定请求或全部；Runner 仅取消自己持有的请求。ActionFinished 发布三态结果并隔离监听异常 |
 | WorldActionExecutor.Begin / Tick / Cancel | Begin 启动；Tick 返回是否形成终态；Cancel 停导航/转向并恢复动作动画；仅五种枚举动作 |
-| SakuramachiActorActions.IsInIdea / TryStart(action,out error) | 四个角色动作共用的入口。只在队列空闲且 Animator 实际在播稳定的 Idea 时接受，取消后的过渡期间也保持关闭 |
+| SakuramachiActorActions.IsInIdea / TryStart(action,out error) | 站台角色动作的统一入口。队列空闲且 Animator 正在播 Idea 时，从当前姿势开始入场过渡。取消回待机的过渡期间保持关闭 |
 | VendingInteractionRunner.Bind(context) / Unbind / Cancel / IsRunning | 由角色动作入口启动。Lua A/B 根据购买步骤结果选下一步，B 可在首段 Failure 后请求一次指定备用机。C# 核对 RequestId、会话、世界、版本后入队或播放反馈 |
 | VendingFeedback.PlaySuccess / StopSuccess / WorldToastPresenter.Show | 成功反馈可在交互取消时停止。交互失败时 Runner 复用世界提示，清理后可重新提交 |
 
-站台进入互动后，调用 `SakuramachiActorActions.TryStart` 可请求红机、白机、伸懒腰或坐长椅。Editor 和 Development Player 的主键盘与小键盘 1–4 都转发到这个入口，0 取消当前动作，Home 请求回起点。角色动作入口统一判断待机准入，Lua 按片段时间推进购买步骤。
+站台进入互动后，`SakuramachiActorActions.TryStart` 接受红机、白机、伸懒腰、坐长椅和五个心情动作。Editor 和 Development Player 的主键盘与小键盘 1–4 对应红机、白机、伸懒腰、坐长椅。小键盘 5–9 依次对应 Creative、Lonely、Protective、Soft、SlightlyHappy。0 取消，Home 请求回起点。角色动作入口统一判断待机准入，Lua 按片段时间推进购买步骤。
 
-四个动作在 Home 从循环 `Idea2.0` 开始，入场和回待机各混合 2.4 秒。入场混合先把姿态过渡到片段首帧，随后播放完整片段。伸懒腰锁住角色根位置，用 Humanoid IK 保持起始脚部的世界位置和角度，回待机时逐渐释放约束。饮料机和长椅使用素材的根运动，回 Home 时对齐导航位置和朝向。混合结束后才释放请求和导航写入权。
+动作在 Home 从 Idea 过渡到目标首帧，约 2.4 秒后开始完整播放。片段播完后，再用约 2.4 秒从末帧回到待机。Creative、Protective、Soft 和 SlightlyHappy 锁定根位置并各播放一次。伸懒腰额外用 Humanoid IK 固定脚部，回待机时逐渐释放约束。饮料机、长椅和 Lonely 采用根运动，回 Home 时对齐导航位置和朝向。回待机过渡结束后才释放请求和导航写入权。
 
 两个售卖机用各自的 30 fps 片段推进同一 Lua 购买流程。红机在第 79 帧触发反馈，白机在第 90 帧触发反馈。红机和长椅先检查附近导航路径，再对齐按面板或椅面量出的场景锚点。长椅使用 `sakuramachi.bench`，完整播放走过去、坐下、起身和返回。普通导航和 LookAt 仍由角色朝向控制器处理。
+
+Lonely 使用 `lonely2.0.fbx`，第 120 帧到达 `sakuramachi.lookout` 面向隧道，第 320 帧进入返程匹配，第 423 帧对齐 Home。第 450 帧播完后开始回 Idea。张望点位于站台立柱内侧。
+
+四个原地心情 FBX 的 `Root Transform Position (Y) Offset` 设为 0.965，以对齐 1682 站台角色在 Idea 时的脚部高度。五个心情动作播放期间沿角色模型的 X 轴让颈部前倾 2°、头部再低 4°。修正随入场和出场过渡淡入淡出。
 
 动作白名单为 MoveToPOI/LookAt/PlayEmote/Speak/Wait。Timeout 要求有限且 0 < t <= 60 秒；Wait 限 0–10 秒；Speak 非空且最多 200 字符；PlayEmote 只允许 Wave/Nod/Interact、时长 0–10 秒且非零，但 Duration 的 NaN 检查仍缺。Animator 当前无这三种表情状态，Speak 当前仅日志。外部模型输出不能直接提交未经验证的参数。
 

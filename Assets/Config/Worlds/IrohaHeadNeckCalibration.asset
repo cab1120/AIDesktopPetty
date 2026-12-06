@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: IrohaHeadNeckCalibration
   m_EditorClassIdentifier: 
   applyCalibration: 1
-  neckDegrees: {x: -11, y: -23.9, z: 3.7}
-  headDegrees: {x: 6.4, y: 0, z: 9}
+  neckDegrees: {x: 0, y: 0, z: 0}
+  headDegrees: {x: 0, y: 0, z: 0}

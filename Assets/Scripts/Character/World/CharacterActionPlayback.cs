@@ -1,3 +1,4 @@
+using AIDesktopPetty.Character.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -38,6 +39,7 @@ public sealed class CharacterActionPlayback : MonoBehaviour
         internal readonly float SeatHeightOffset;
         internal readonly bool KeepFeetPlanted;
         internal readonly bool UseExactTargetPoint;
+        internal readonly float HeadPitch;
         internal float Elapsed { get; set; } = -1f;
         internal float TimeoutSeconds => Clip.length + 2f * BlendDuration + 3f;
         internal float SettleSeconds => FaceReturnPath ? ReturnHomeTurnDuration : ReturnSettleDuration;
@@ -45,7 +47,7 @@ public sealed class CharacterActionPlayback : MonoBehaviour
         internal Request(string state, AnimationClip clip, WorldPOI home, WorldPOI target,
             int arrivalFrame = 0, int departureFrame = 0, int returnFrame = 0, int feedbackFrame = 0,
             bool faceReturnPath = false, float seatHeightOffset = 0f, bool keepFeetPlanted = false,
-            bool useExactTargetPoint = false)
+            bool useExactTargetPoint = false, float headPitch = 0f)
         {
             State = Animator.StringToHash("Base Layer." + state);
             Clip = clip;
@@ -59,6 +61,7 @@ public sealed class CharacterActionPlayback : MonoBehaviour
             SeatHeightOffset = seatHeightOffset;
             KeepFeetPlanted = keepFeetPlanted;
             UseExactTargetPoint = useExactTargetPoint;
+            HeadPitch = headPitch;
         }
     }
 
@@ -76,6 +79,7 @@ public sealed class CharacterActionPlayback : MonoBehaviour
 
     private Animator animator;
     private NavMeshAgent agent;
+    private HeadNeckCalibration headCalibration;
     private Request active;
     private Phase phase;
     private Vector3 homePosition;
@@ -108,6 +112,7 @@ public sealed class CharacterActionPlayback : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         agent = GetComponent<NavMeshAgent>();
+        headCalibration = GetComponentInParent<HeadNeckCalibration>();
         animator.applyRootMotion = true;
     }
 
@@ -270,6 +275,29 @@ public sealed class CharacterActionPlayback : MonoBehaviour
             transform.rotation = authoredRotation;
     }
 
+    private void LateUpdate()
+    {
+        if (active == null || active.HeadPitch == 0f || headCalibration == null)
+            return;
+
+        float weight;
+        if (phase == Phase.Playing)
+        {
+            weight = 1f;
+        }
+        else if (animator.IsInTransition(0))
+        {
+            float blend = Mathf.SmoothStep(0f, 1f, animator.GetAnimatorTransitionInfo(0).normalizedTime);
+            weight = phase == Phase.Entering ? blend : 1f - blend;
+        }
+        else
+        {
+            weight = animator.GetCurrentAnimatorStateInfo(0).fullPathHash == active.State ? 1f : 0f;
+        }
+
+        headCalibration.ActionHeadPitch = active.HeadPitch * weight;
+    }
+
     private bool TryCaptureFeet()
     {
         if (!animator.isHuman)
@@ -411,6 +439,8 @@ public sealed class CharacterActionPlayback : MonoBehaviour
         }
 
         active = null;
+        if (headCalibration != null)
+            headCalibration.ActionHeadPitch = 0f;
         if (animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
         {
             if (animator.isMatchingTarget)

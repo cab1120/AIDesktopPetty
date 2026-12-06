@@ -12,7 +12,7 @@ SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AICha
 
 ## M2 欢迎、角色、POI 与动作
 
-M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。当前 3DScene 的 POI 包括 Home、红白饮料机和长椅。WorldActionDebugInput 在 Editor 和 Development Player 启用，正式场景设为 standaloneTestMode=0。
+M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。当前 3DScene 的 POI 包括 Home、红白饮料机、长椅和隧道张望点。WorldActionDebugInput 在 Editor 和 Development Player 启用，正式场景设为 standaloneTestMode=0。
 
 | 文件 | 含义、调用关系与限制 |
 | --- | --- |
@@ -28,7 +28,7 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [Character/World/HeadNeckCalibrationProfile.cs](<../Assets/Scripts/Character/World/HeadNeckCalibrationProfile.cs>) | 保存角色共用的头颈角度和开关，站台 Iroha 引用独立配置资产 |
 | [Editor/HeadNeckCalibrationWindow.cs](<../Assets/Scripts/Editor/HeadNeckCalibrationWindow.cs>) | `Tools > AIDesktopPetty > 头颈校准`，支持 Play Mode 对照调节和保存配置 |
 | [Character/World/CharacterActionPlayback.cs](<../Assets/Scripts/Character/World/CharacterActionPlayback.cs>) | 混合进出待机，播放根运动，匹配站位及朝向，伸懒腰时保持脚部接触 |
-| [Art/Scenes/SakuramachiActorActions.cs](<../Assets/Scripts/Art/Scenes/SakuramachiActorActions.cs>) | 四个角色动作共用的入口，检查稳定的 Idea 与队列状态 |
+| [Art/Scenes/SakuramachiActorActions.cs](<../Assets/Scripts/Art/Scenes/SakuramachiActorActions.cs>) | 站台交互和五个心情动作共用的入口，检查 Idea 与队列状态 |
 | [Character/World/Interaction/WorldPOI.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOI.cs>) | 稳定 POI ID、站位、朝向和可用性契约 |
 | [Character/World/Interaction/WorldPOIRegistry.cs](<../Assets/Scripts/Character/World/Interaction/WorldPOIRegistry.cs>) | 世界局部 POI 建索引、唯一性检查、查询与清空 |
 | [Application/World/Actions/WorldActionContracts.cs](<../Assets/Scripts/Application/World/Actions/WorldActionContracts.cs>) | 不可变请求与三态结果，动作白名单枚举 |
@@ -44,7 +44,7 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [Application/World/Actions/WorldToastPresenter.cs](<../Assets/Scripts/Application/World/Actions/WorldToastPresenter.cs>) | 世界临时提示淡入/淡出和停用清理 |
 | [Test/World/WelcomeSequenceDebugInput.cs](<../Assets/Scripts/Test/World/WelcomeSequenceDebugInput.cs>) | Editor/Development 欢迎调试键；当前 3DScene 组件禁用 |
 | [Test/World/WorldPOIDebugInput.cs](<../Assets/Scripts/Test/World/WorldPOIDebugInput.cs>) | POI 导航调试入口；当前 3DScene 未挂载 |
-| [Test/World/WorldActionDebugInput.cs](<../Assets/Scripts/Test/World/WorldActionDebugInput.cs>) | Editor 和 Development Player 的数字键适配层。1 红机、2 白机、3 伸懒腰、4 坐长椅，0 取消，Home 回起点 |
+| [Test/World/WorldActionDebugInput.cs](<../Assets/Scripts/Test/World/WorldActionDebugInput.cs>) | Editor 和 Development Player 的数字键适配层。1–4 控制站台动作，小键盘 5–9 控制心情动作，0 取消，Home 回起点 |
 
 ## M1 世界生命周期、表现与验收
 

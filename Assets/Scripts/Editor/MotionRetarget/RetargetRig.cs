@@ -35,7 +35,7 @@ namespace AIDesktopPetty.Editor.MotionRetarget
             Animator.applyRootMotion = true;
             Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             foreach (var behaviour in clone.GetComponentsInChildren<Behaviour>(true))
-                if (behaviour != Animator)
+                if (behaviour && behaviour != Animator)
                     behaviour.enabled = false;
             foreach (var body in clone.GetComponentsInChildren<Rigidbody>(true))
                 body.isKinematic = true;

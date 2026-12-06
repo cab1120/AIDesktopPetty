@@ -13,6 +13,8 @@ namespace AIDesktopPetty.Character.World
         private BoneOffset neck;
         private BoneOffset head;
 
+        internal float ActionHeadPitch { get; set; }
+
         private void Reset()
         {
             animator = GetComponentInChildren<Animator>(true);
@@ -26,7 +28,8 @@ namespace AIDesktopPetty.Character.World
 
         private void LateUpdate()
         {
-            if (profile == null || !profile.ApplyCalibration || animator == null ||
+            bool applyProfile = profile != null && profile.ApplyCalibration;
+            if ((!applyProfile && ActionHeadPitch == 0f) || animator == null ||
                 !animator.isActiveAndEnabled || !animator.isInitialized || !animator.isHuman)
                 return;
 
@@ -38,8 +41,9 @@ namespace AIDesktopPetty.Character.World
             }
 
             Quaternion modelRotation = animator.transform.rotation;
-            neck.Apply(profile.NeckDegrees, modelRotation);
-            head.Apply(profile.HeadDegrees, modelRotation);
+            float neckPitch = ActionHeadPitch / 3f;
+            neck.Apply(applyProfile ? profile.NeckDegrees : Vector3.zero, neckPitch, modelRotation);
+            head.Apply(applyProfile ? profile.HeadDegrees : Vector3.zero, ActionHeadPitch - neckPitch, modelRotation);
         }
 
         private void OnDisable()
@@ -66,14 +70,15 @@ namespace AIDesktopPetty.Character.World
                 this.bone = bone;
             }
 
-            internal void Apply(Vector3 degrees, Quaternion modelRotation)
+            internal void Apply(Vector3 degrees, float actionPitch, Quaternion modelRotation)
             {
-                if (bone == null || bone.parent == null || degrees == Vector3.zero)
+                if (bone == null || bone.parent == null || (degrees == Vector3.zero && actionPitch == 0f))
                     return;
 
                 // Convert the model axes to the joint's parent space after any neck correction.
                 Quaternion basis = Quaternion.Inverse(bone.parent.rotation) * modelRotation;
-                Quaternion offset = basis * Quaternion.Euler(degrees) * Quaternion.Inverse(basis);
+                Quaternion correction = Quaternion.AngleAxis(actionPitch, Vector3.right) * Quaternion.Euler(degrees);
+                Quaternion offset = basis * correction * Quaternion.Inverse(basis);
                 sourceRotation = bone.localRotation;
                 bone.localRotation = offset * sourceRotation;
                 appliedRotation = bone.localRotation;
@@ -82,7 +87,7 @@ namespace AIDesktopPetty.Character.World
 
             internal void Restore()
             {
-                if (applied && bone != null && bone.localRotation.Equals(appliedRotation))
+                if (applied && bone != null && Quaternion.Angle(bone.localRotation, appliedRotation) < 0.05f)
                     bone.localRotation = sourceRotation;
 
                 applied = false;

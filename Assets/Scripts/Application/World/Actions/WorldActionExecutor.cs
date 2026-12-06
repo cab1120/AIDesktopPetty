@@ -25,6 +25,22 @@ public sealed class WorldActionExecutor : MonoBehaviour
     internal const string VendingFirstMoveFailureForTest = "test.vending.first_move_failure";
 #endif
 
+    private void Awake()
+    {
+        // Prepare root-motion ownership before Idea starts so the first action can blend from its live pose.
+        TryPrepareChoreography();
+    }
+
+    private bool TryPrepareChoreography()
+    {
+        if (animator == null || !animator.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out _))
+            return false;
+
+        if (!animator.TryGetComponent(out choreography))
+            choreography = animator.gameObject.AddComponent<CharacterActionPlayback>();
+        return true;
+    }
+
     public bool Begin(WorldActionRequest request, out string error)
     {
         Cancel();
@@ -51,14 +67,11 @@ public sealed class WorldActionExecutor : MonoBehaviour
 
         if (request.Choreography != null)
         {
-            if (animator == null || !animator.TryGetComponent<UnityEngine.AI.NavMeshAgent>(out _))
+            if (!TryPrepareChoreography())
             {
                 error = "场景动作需要 Animator 和 NavMeshAgent 在同一角色对象上";
                 return false;
             }
-
-            if (!animator.TryGetComponent(out choreography))
-                choreography = animator.gameObject.AddComponent<CharacterActionPlayback>();
 
             return choreography.TryBegin(request.Choreography, out error);
         }

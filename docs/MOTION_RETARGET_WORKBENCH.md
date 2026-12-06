@@ -94,6 +94,8 @@
 | 循环播放 | 设置输出片段的循环标记。循环接缝取决于首尾姿态和位移。 |
 | 新动作名称 | 另存对话框的初始文件名。 |
 | 烘焙到新 .anim | 将校准后的目标层级写成新的 Transform 位置、旋转和缩放曲线。同名文件会另取路径。 |
+| 导出新 Humanoid FBX | 将调整投影回源角色的 Humanoid 动作，重导入并验证后另存为独立 FBX。原 FBX 和场景里的引用继续使用各自的资产。 |
+| 验证并写回原 FBX 的 Motion | 先用临时 FBX 验证播放和片段身份。通过后显示原文件路径，确认后备份并写回。原动作的 GUID 和片段 File ID 均保留，因此现有 Animator 和场景组件继续引用同一个片段。 |
 
 生成的片段对应目标骨骼路径，保存的是可直接采样的目标骨姿态及根 Transform 曲线。接入 Animator 时需单独确认根节点所有权、混合和脚部 IK；现有站台动作依赖 Humanoid 根运动和脚部逻辑。输出集中在骨骼和根节点；面部 BlendShape、事件、道具和材质轨道需要各自处理。
 
@@ -102,5 +104,16 @@
 1. 在测试场景放置目标模型的实例，保留相同骨骼路径。在实例的 **Animator** 中将 **Avatar** 设为 **None**，关闭 **Apply Root Motion**。
 2. 建一个 Animator Controller，把生成的 .anim 设为默认状态，再绑定到这个实例。进入 Play Mode。
 3. 这个设置让 Animator 直接播放写入的 Transform 曲线，包括根节点位移。若保留 Iroha 的 Humanoid Avatar，Unity 会重新求解 Humanoid 骨骼；实测此时头和手的逐骨结果会改变。
+
+### 为正式站台导出 Humanoid FBX
+
+1. 在工作台加载原本以 Humanoid 导入的 FBX 动作，目标模型选择站台角色对应的 Humanoid 骨架。建立预览、调好参数，可以先「另存配置」。
+2. 在工作台「烘焙」将起始帧设为 0，结束帧设为 -1，帧步长设为 1。这会处理当前导入片段的全部帧，保留 FBX Import Settings 里原先的 Start/End、帧率和循环标记。当前支持 Y 轴朝上的右手坐标 FBX，源文件内需有一条 Take、一个动画层和一个导入片段。写回会校验源网格，含内嵌纹理、相机或灯光的资产请使用另存。输出裁剪与逐骨 Transform 回放可使用「烘焙到新 .anim」。
+3. 两个 FBX 按钮都以「校准后」为目标逐帧比较。同一轴启用了 **Bake Into Pose** 时，工作台会尝试保留骨盆或全身偏移，调整 FBX 曲线及必要的 Unity 片段导入设置。这里的全身偏移改变模型姿势，场景中的角色根节点继续由现有导航或播放逻辑管理。另存的 FBX 与同名 `.meta` 一起保留时，Unity 会沿用补偿后的导入设置。
+4. 对于可接受的近似，按钮会显示误差和对应骨骼，写回时需要确认「接受近似效果并备份写回」。根运动误差超过 2.5 厘米或 3 度、骨骼位置误差超过 5 厘米、身体骨骼旋转误差超过 8 度、手指旋转误差超过 15 度时，工具会停下并报告出错帧。可先另存并在目标角色上试看。需要逐骨位置完全按工作台输出时，可另存 Transform `.anim` 并用独立 Animator 播放。
+5. 写回保留原 FBX 路径、GUID 和 Motion File ID。某些偏移会随片段的 `.meta` 导入设置一起写回，原 FBX 和 `.meta` 备份均保存在 `UserSettings/MotionRetargetBackups`。工作台用写回后的动作开始下一次微调。旧配置保存的是相对当时源动作的偏移，重新加载可能会重复叠加。新版另存的配置会记录源动作版本，加载时源文件发生变化会有提示。
+6. 从 SampleScene 进入站台。以伸懒腰为例，等角色回到 Home 待机，按 3，检查入场、双脚站位、动作完成和回待机。写回成功的片段已有旧引用。若决定使用「导出新 Humanoid FBX」的结果，则将其片段赋给 `IrohaAnimatorController → Stretch → Motion` 以及 `3DScene → IrohaActor → Sakuramachi Actor Actions → Stretch`。
+
+需要还原时，退出 Play Mode，将备份的 FBX 和同名 .meta 放回原路径，再在 Project 中对该 FBX 执行 Reimport。
 
 Blender 参考页里的 MMR/MMD 控制器切换、对原生约束层的编辑以及多人配对属于 Blender 工程工作流。本工作台每次处理一组模型和动作。代码入口见 [MotionRetargetWindow.cs](../Assets/Scripts/Editor/MotionRetarget/MotionRetargetWindow.cs)。

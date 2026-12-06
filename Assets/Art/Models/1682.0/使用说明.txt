@@ -17,4 +17,6 @@ Tools > AIDesktopPetty > 1682 > Rebuild character assets 可从 FBX 重新生成
 AIDesktopPet_1682_Station.prefab 使用新角色的 Humanoid Avatar，并沿用场景的 IrohaAnimatorController。
 原有欢迎、导航、动作队列、红白机、长椅和头颈校准仍从原场景组件进入。
 
-StationMaterials 使用 Assets/Scripts/Shaders/Improved2.0 中原来的 Body、Face、Hair 和 Eye Shader，并沿用彩叶 A 材质的 Ramp、色阶和描边宽度。尾巴使用支持贴图的 Body，保留原尾巴 A 的 Ramp 和描边。刘海遮罩和独立眼片沿用本目录 Shaders 下的局部变体。
+StationMaterials 是 3DScene 的角色材质。皮肤与脖子使用 StationBody，脸部使用 StationFace，头发使用 StationHair，上衣、裙子和鞋袜使用 StationCloth。它们使用原彩叶的 Ramp 配色。半兰伯特决定几何暗部，实时投影跨过阈值时进入同一暗档。每个材质可以独立设置色阶分界和描边线宽。
+
+脸部使用 Textures/FaceShadowMap.png 控制阴影。R 和 G 保存两个受光方向的阈值，B 保存轻微的脸颊和下巴体积色，Alpha 保存鼻尖局部阴影。StationFaceDirection 只向当前角色的面部材质传入头骨方向。FaceCelControl 继续提供面部覆盖范围和下巴局部描边。脸和皮肤使用细的暖色线，衣服使用更醒目的深色线。眼睛保留独立的 Eye Shader。刘海遮罩内的眼片叠色 Alpha 为 0.24，遮罩外仍使用原眼部材质。

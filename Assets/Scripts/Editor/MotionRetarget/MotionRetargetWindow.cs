@@ -42,10 +42,9 @@ namespace AIDesktopPetty.Editor.MotionRetarget
         private void OnEnable()
         {
             if (!working)
-            {
                 working = CreateInstance<MotionRetargetProfile>();
-                working.hideFlags = HideFlags.HideAndDontSave;
-            }
+            // The draft is temporary, but HideAndDontSave would also make its fields read-only.
+            working.hideFlags = HideFlags.DontSave;
             properties = new SerializedObject(working);
             EditorApplication.update += Playback;
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
@@ -358,11 +357,23 @@ namespace AIDesktopPetty.Editor.MotionRetarget
             Field(nameof(working.outputName), "新动作名称");
             EditorGUILayout.HelpBox("生成目标骨架的 Transform 曲线。独立 Animator 回放时，将 Avatar 设为 None，并关闭 Apply Root Motion。", MessageType.Info);
             using (new EditorGUI.DisabledScope(session == null))
+            {
                 if (GUILayout.Button("烘焙到新 .anim", GUILayout.Height(28)))
                 {
                     properties.ApplyModifiedProperties();
                     Run(Bake, true);
                 }
+                if (GUILayout.Button("导出新 Humanoid FBX"))
+                {
+                    properties.ApplyModifiedProperties();
+                    Run(() => ExportHumanoidFbx(false), true);
+                }
+                if (GUILayout.Button("验证并写回原 FBX 的 Motion"))
+                {
+                    properties.ApplyModifiedProperties();
+                    Run(() => ExportHumanoidFbx(true), true);
+                }
+            }
         }
 
         private void DrawPreview()
@@ -583,6 +594,17 @@ namespace AIDesktopPetty.Editor.MotionRetarget
         {
             ReplaceConfig(config);
             status = "已读取 " + config.name;
+            if (SourceChanged())
+                issue = "源动作与保存配置时的版本不同，可能已经包含旧偏移。请切换「原姿态 / 校准后」确认。";
+        }
+
+        private bool SourceChanged() => !string.IsNullOrEmpty(working.sourceVersion) &&
+            working.sourceVersion != SourceVersion();
+
+        private string SourceVersion()
+        {
+            string path = AssetDatabase.GetAssetPath(working.clip);
+            return string.IsNullOrEmpty(path) ? null : AssetDatabase.GetAssetDependencyHash(path).ToString();
         }
 
         private void ResetConfig()
@@ -599,7 +621,7 @@ namespace AIDesktopPetty.Editor.MotionRetarget
             ClosePreview();
             Undo.RecordObject(working, "更换动作配置");
             EditorUtility.CopySerialized(settings, working);
-            working.hideFlags = HideFlags.HideAndDontSave;
+            working.hideFlags = HideFlags.DontSave;
             properties.Update();
             frame = 0;
             selectedBone = null;
@@ -613,6 +635,7 @@ namespace AIDesktopPetty.Editor.MotionRetarget
             if (string.IsNullOrEmpty(path))
                 return;
             var copy = Instantiate(working);
+            copy.sourceVersion = SourceVersion();
             copy.hideFlags = HideFlags.None;
             path = AssetDatabase.GenerateUniqueAssetPath(path);
             AssetDatabase.CreateAsset(copy, path);
@@ -655,6 +678,69 @@ namespace AIDesktopPetty.Editor.MotionRetarget
             foreach (char invalid in Path.GetInvalidFileNameChars())
                 name = name.Replace(invalid, '_');
             return name;
+        }
+
+        private void ExportHumanoidFbx(bool replace)
+        {
+            string destination = null;
+            if (!replace)
+            {
+                destination = EditorUtility.SaveFilePanelInProject("导出新 Humanoid FBX", OutputName(),
+                    "fbx", "选择保存位置");
+                if (string.IsNullOrEmpty(destination))
+                    return;
+                destination = AssetDatabase.GenerateUniqueAssetPath(destination);
+            }
+
+            playing = false;
+            try
+            {
+                using (var export = HumanoidFbxExport.Prepare(session, Progress))
+                {
+                    EditorUtility.ClearProgressBar();
+                    if (!replace)
+                    {
+                        EditorGUIUtility.PingObject(export.SaveNew(destination));
+                        status = "已导出 " + destination + "。 " + export.Validation;
+                        return;
+                    }
+
+                    if (!export.CanReplace)
+                        throw new InvalidOperationException("源 FBX 含内嵌纹理、相机或灯光，请使用「导出新 Humanoid FBX」。");
+                    string sourceNote = SourceChanged()
+                        ? "\n这份配置保存后源动作已更新。确认当前预览中的叠加效果符合预期。"
+                        : "";
+                    if (!EditorUtility.DisplayDialog("写回原 FBX",
+                            export.SourcePath + "\n\n" + export.Validation + sourceNote +
+                            "\n片段引用校验通过。写回会先备份原 FBX 和 .meta。",
+                            export.HasApproximation ? "接受近似效果并备份写回" : "备份并写回", "取消"))
+                        return;
+
+                    ClosePreview();
+                    AnimationClip clip = export.ReplaceOriginal(out string backup);
+                    if (backup == null)
+                    {
+                        status = "源文件已包含本次导出的 Humanoid 曲线和导入设置。\n" + export.Validation;
+                        return;
+                    }
+
+                    // The reimported clip includes the offsets already. Start an empty
+                    // draft against it so previewing doesn't apply the same offsets twice.
+                    var clean = CreateInstance<MotionRetargetProfile>();
+                    clean.target = working.target;
+                    clean.clip = clip;
+                    clean.loopOutput = clip.isLooping;
+                    ReplaceConfig(clean);
+                    DestroyImmediate(clean);
+                    config = null;
+                    status = "已写回。备份位于 " + backup + "\n" + export.Validation;
+                    EditorGUIUtility.PingObject(clip);
+                }
+            }
+            finally
+            {
+                RefreshPose(false);
+            }
         }
 
         private void Run(Action operation, bool tracksProgress = false)
