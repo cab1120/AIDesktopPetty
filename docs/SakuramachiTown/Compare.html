@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樱町 · Unity 画面对照</title>
+<style>
+*{box-sizing:border-box}body{background:#101926;color:#eef3fc;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;margin:0}main{width:min(1220px,94vw);margin:3vh auto}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:clamp(20px,3vw,29px);font-weight:600;margin:10px 0}small,p,a{color:#b6c5d8}button{font:inherit;background:#233149;border:1px solid #374962;color:inherit;border-radius:20px;padding:4px 14px;cursor:pointer}button[aria-pressed=true]{background:#ffccdc;border-color:#ffccdc;color:#172138}figure{position:relative;aspect-ratio:16/9;margin:18px 0 12px;overflow:hidden;border-radius:12px;background:#243146}img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#left{clip-path:inset(0 50% 0 0)}span{position:absolute;top:12px;background:#101926db;border-radius:6px;font-size:14px;padding:3px 12px}#l{left:12px}#r{right:12px}#bar{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid white;pointer-events:none}#bar:after{position:absolute;top:50%;transform:translate(-50%,-50%);content:'↔';color:#101926;background:white;text-align:center;width:36px;line-height:36px;border-radius:50%}input{position:absolute;inset:0;height:100%;width:100%;margin:0;opacity:0;cursor:ew-resize}figure:focus-within{outline:3px solid #ffccdc}p{margin:4px 0}a:hover{color:#fff}</style>
+<main><header><h1>樱町 · Unity 画面对照</h1><nav></nav></header>
+<figure><img id="right" alt=""><img id="left" alt=""><span id="l"></span><span id="r"></span><i id="bar"></i><input type="range" value="50" aria-label="左右拖动画面分界线"></figure>
+<footer><small>拖动画面分界线，或用键盘左右键调整</small><a href="03-Shader.md">Shader 专项报告</a></footer><p></p></main>
+<script>
+const modes=[
+['主街迭代','Before','29_Avenue','第一轮','当前高画质','先看左下车道与右侧绿篱，再看樱花、玻璃和远山。两次取景相同，原始分辨率分别为 960×540 和 1280×720。'],
+['画质对照','Eco','High','性能','高画质','观察屋檐、车窗边缘、柏油路和阴影。两次采样时间不同，空中花瓣的位置会变化。'],
+['树木近中档','Comparison0','Comparison1','LOD 0','LOD 1','同一位置强制换档，观察细枝与花片。正常游戏在更远的位置才切换。'],
+['树木中远档','Comparison1','Comparison2','LOD 1','LOD 2','观察树干、树冠形状及近距离强制远景时会丢失的细节。']];
+const el=s=>document.querySelector(s), slider=el('input');
+function split(){el('#left').style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)';el('#bar').style.left=slider.value+'%'}
+slider.addEventListener('input',split);
+for(const [title,a,b,l,r,desc] of modes){
+ const btn=document.createElement('button');btn.textContent=title;el('nav').append(btn);
+ btn.onclick=()=>{
+  document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn));
+  el('#left').src='images/'+a+'.png';el('#right').src='images/'+b+'.png';
+  el('#left').alt=el('#l').textContent=l;el('#right').alt=el('#r').textContent=r;
+  el('p').textContent=desc;slider.value=50;split()
+ }
+}
+el('button').click();
+</script>
+</html>

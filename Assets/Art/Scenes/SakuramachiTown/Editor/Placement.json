@@ -1,0 +1,317 @@
+{
+  "Z_Gardens": {
+    "location_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 730,
+    "meshes": 1761,
+    "objects": 2492,
+    "triangles": 1357954
+  },
+  "Z_Gate_Left": {
+    "location_m": [
+      17.309999465942383,
+      2.5399999618530273,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 2,
+    "meshes": 16,
+    "objects": 20,
+    "triangles": 2776
+  },
+  "Z_Gate_Right": {
+    "location_m": [
+      22.690000534057617,
+      7.460000038146973,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 2,
+    "meshes": 16,
+    "objects": 20,
+    "triangles": 2776
+  },
+  "Z_Grove": {
+    "location_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 113,
+    "meshes": 780,
+    "objects": 894,
+    "triangles": 1752191
+  },
+  "Z_Landscape": {
+    "location_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 107,
+    "meshes": 115,
+    "objects": 223,
+    "triangles": 282720
+  },
+  "Z_Market": {
+    "location_m": [
+      0.0,
+      -50.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 88,
+    "meshes": 898,
+    "objects": 987,
+    "triangles": 403248
+  },
+  "Z_North": {
+    "location_m": [
+      -40.0,
+      65.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 253,
+    "meshes": 639,
+    "objects": 893,
+    "triangles": 1461986
+  },
+  "Z_Rail": {
+    "location_m": [
+      0.0,
+      5.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 55,
+    "meshes": 130,
+    "objects": 186,
+    "triangles": 57302
+  },
+  "Z_River": {
+    "location_m": [
+      90.0,
+      0.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 307,
+    "meshes": 481,
+    "objects": 789,
+    "triangles": 516448
+  },
+  "Z_Roads": {
+    "location_m": [
+      0.0,
+      -53.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 102,
+    "meshes": 289,
+    "objects": 392,
+    "triangles": 76800
+  },
+  "Z_South": {
+    "location_m": [
+      0.0,
+      -93.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 75,
+    "meshes": 814,
+    "objects": 890,
+    "triangles": 510457
+  },
+  "Z_Square": {
+    "location_m": [
+      0.0,
+      -18.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 138,
+    "meshes": 230,
+    "objects": 369,
+    "triangles": 177962
+  },
+  "Z_Station": {
+    "location_m": [
+      -5.0,
+      12.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 44,
+    "meshes": 139,
+    "objects": 184,
+    "triangles": 48692
+  },
+  "Z_Train": {
+    "location_m": [
+      0.0,
+      5.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 1,
+    "meshes": 35,
+    "objects": 37,
+    "triangles": 18976
+  },
+  "Z_Utilities": {
+    "location_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation_deg": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "units": 53,
+    "meshes": 130,
+    "objects": 184,
+    "triangles": 55032
+  }
+}
