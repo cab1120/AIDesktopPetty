@@ -1,14 +1,14 @@
 # 逐文件脚本索引
 
-核对日期：2026-10-28；代码基线 Git fca770f。共 162 份 C# 文件，范围是 Assets/Scripts 与 Assets/Dev/SakuraWeather；不逐项解释 Unity Package 或外部美术包自带代码。文件链接相对本目录，方法签名以源码为准。
+索引覆盖 `Assets/Scripts` 与 `Assets/Dev/SakuraWeather` 中的 C# 源码。Unity 包、外部插件与美术目录内的导入工具另行维护。
 
 先读 [架构](ARCHITECTURE.md)理解数据流，再用本表定位；具体接口在 [API_EVENTS.md](API_EVENTS.md)，后续任务拆分在 [IMPLEMENTATION_GUIDE.md](IMPLEMENTATION_GUIDE.md)。
 
 ## 怎样判断脚本是否在运行
 
-SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AIChat、ConversationService、UI、窗口表现、前台/气泡和 EmotionBuildDebugTest。Data/Repository/Service/Prompt 静态类由调用链使用，不能因为未挂场景就认定无效。SampleScene 还接入 M1 协调/资源/表现后端及入口导航；3DScene 已在构建列表，挂载 WorldRuntimeBindings、SakuramachiWorldBindings、循环、天空和 SakuraWeather，由本地后端 Additive 加载。Prefab 位于 Assets/Prefab。Editor 工具不进入 Player；默认脚本程序集仍使用，未发现自有 asmdef。
+SampleScene 序列化挂载了 AppInitializer、WindowsPlatformBootstrap、AIChat、ConversationService、UI、窗口表现、前台感知和气泡。Data/Repository/Service/Prompt 静态类由调用链使用，不能因为未挂场景就认定无效。SampleScene 还接入 M1 协调/资源/表现后端及入口导航；3DScene 已在构建列表，挂载 WorldRuntimeBindings、SakuramachiWorldBindings、循环、天空和 SakuraWeather，由本地后端 Additive 加载。Prefab 位于 Assets/Prefab。Editor 工具不进入 Player；默认脚本程序集仍使用，未发现自有 asmdef。
 
-旧 IrohaPromptBuilder 未发现当前主链直接调用；IrohaPromptJsonExporter 未发现自动调用，调用会覆盖默认文件。情绪名称键与原文日志缺口见 [架构 E01–E04](ARCHITECTURE.md)，不要把本表的职责描述理解为全链已满足所有不变量。
+角色提示词统一由 CharacterPromptLoader 和 CharacterPromptBuilder 读取与拼装。情绪名称键与原文日志缺口见 [架构 E01–E04](ARCHITECTURE.md)。
 
 ## M2 欢迎、角色、POI 与动作
 
@@ -35,6 +35,12 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [Application/World/Actions/WorldActionQueue.cs](<../Assets/Scripts/Application/World/Actions/WorldActionQueue.cs>) | 有界 FIFO、去重、参数检查、超时、取消与终态分发 |
 | [Application/World/Actions/WorldActionExecutor.cs](<../Assets/Scripts/Application/World/Actions/WorldActionExecutor.cs>) | 执行五类本地动作；旧移动回调版本隔离，移动完成还等待最终朝向 |
 | [Application/World/Actions/VendingInteractionRunner.cs](<../Assets/Scripts/Application/World/Actions/VendingInteractionRunner.cs>) | 饮料机 Lua 宿主，校验命令与结果，按动画进度推进原阶段，取消自己持有的请求 |
+| [Application/HotUpdate/HotContentService.cs](<../Assets/Scripts/Application/HotUpdate/HotContentService.cs>) | 通过 YooAsset 加载和释放活动内容包中的 Lua、配置与反馈音频 |
+| [Application/HotUpdate/HotReleaseDescriptor.cs](<../Assets/Scripts/Application/HotUpdate/HotReleaseDescriptor.cs>) | 解析发布描述，校验版本、Lua API 和内容摘要 |
+| [Application/HotUpdate/HotUpdateStatusView.cs](<../Assets/Scripts/Application/HotUpdate/HotUpdateStatusView.cs>) | 显示启动检查状态，提供远端重试和使用内置包的入口 |
+| [Application/HotUpdate/VendingContentConfig.cs](<../Assets/Scripts/Application/HotUpdate/VendingContentConfig.cs>) | 校验饮料机配置中的 POI、时长、消息和音效地址 |
+| [Application/HotUpdate/Editor/HotContentAddressRule.cs](<../Assets/Scripts/Application/HotUpdate/Editor/HotContentAddressRule.cs>) | 为正式资源和隔离故障用例生成固定的包内地址 |
+| [Test/HotUpdate/Editor/LuaVendingTestBuild.cs](<../Assets/Scripts/Test/HotUpdate/Editor/LuaVendingTestBuild.cs>) | 构建使用独立数据目录的 Windows Development Player |
 | [Application/HotUpdate/LuaRuntimeService.cs](<../Assets/Scripts/Application/HotUpdate/LuaRuntimeService.cs>) | 桌面壳持有 LuaEnv，从活动内容包创建和释放 Lua 模块 |
 | [Application/HotUpdate/Editor/HotReleaseExport.cs](<../Assets/Scripts/Application/HotUpdate/Editor/HotReleaseExport.cs>) | 构建并暂存 B001；选定产物版本后可单独导出发布描述 |
 | [Test/HotUpdate/Editor/LuaVendingFaultBuild.cs](<../Assets/Scripts/Test/HotUpdate/Editor/LuaVendingFaultBuild.cs>) | 构建隔离的 C_bad、C_runtime、Bundle 404 与 API 不兼容测试源 |
@@ -42,8 +48,6 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [Application/HotUpdate/WorldExperienceContext.cs](<../Assets/Scripts/Application/HotUpdate/WorldExperienceContext.cs>) | 将进入时的会话、世界实例和本地内容版本传入体验 |
 | [Application/World/Actions/VendingFeedback.cs](<../Assets/Scripts/Application/World/Actions/VendingFeedback.cs>) | 每台饮料机的音效与成功提示，不持有动作队列 |
 | [Application/World/Actions/WorldToastPresenter.cs](<../Assets/Scripts/Application/World/Actions/WorldToastPresenter.cs>) | 世界临时提示淡入/淡出和停用清理 |
-| [Test/World/WelcomeSequenceDebugInput.cs](<../Assets/Scripts/Test/World/WelcomeSequenceDebugInput.cs>) | Editor/Development 欢迎调试键；当前 3DScene 组件禁用 |
-| [Test/World/WorldPOIDebugInput.cs](<../Assets/Scripts/Test/World/WorldPOIDebugInput.cs>) | POI 导航调试入口；当前 3DScene 未挂载 |
 | [Test/World/WorldActionDebugInput.cs](<../Assets/Scripts/Test/World/WorldActionDebugInput.cs>) | Editor 和 Development Player 的数字键适配层。1–4 控制站台动作，小键盘 5–9 控制心情动作，0 取消，Home 回起点 |
 
 ## M1 世界生命周期、表现与验收
@@ -72,10 +76,8 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [Application/World/Presentation/WorldEntryButton.cs](<../Assets/Scripts/Application/World/Presentation/WorldEntryButton.cs>) | 只请求进入，按世界状态切换按钮可用性；不持有资源 |
 | [Application/World/Presentation/WorldNavigationPanel.cs](<../Assets/Scripts/Application/World/Presentation/WorldNavigationPanel.cs>) | 世界返回导航及状态订阅/解绑；清理重试仍经协调器 |
 | [Art/Scenes/SakuramachiWorldBindings.cs](<../Assets/Scripts/Art/Scenes/SakuramachiWorldBindings.cs>) | 校验并接入 Loop、Director、SakuraWeather、Skybox；M2 实现 IWorldExperienceStarter 并在停用时停止 Experience；窗口/资源释放仍走协调器 |
-| [Test/World/ResourceServiceDebugHarness.cs](<../Assets/Scripts/Test/World/ResourceServiceDebugHarness.cs>) | 资源服务手动加载/释放验证入口；测试工具不作为业务所有者 |
-| [Test/World/WorldCoordinatorDebugHarness.cs](<../Assets/Scripts/Test/World/WorldCoordinatorDebugHarness.cs>) | 手动验证状态机、进入/退出与异常路径 |
-| [Test/World/FaultInjectingResourceService.cs](<../Assets/Scripts/Test/World/FaultInjectingResourceService.cs>) | 包装真实后端，注入加载/释放失败与完成延迟；证明失败路径不是靠运气执行 |
-| [Test/World/WorldM1StressRunner.cs](<../Assets/Scripts/Test/World/WorldM1StressRunner.cs>) | 20 次往返、基线比较、耗时与内存采样、诊断清理；仅 Editor/Development 编译 |
+| [Test/World/FaultInjectingResourceService.cs](<../Assets/Scripts/Test/World/FaultInjectingResourceService.cs>) | 隔离副本中按需挂载，包装本地后端，注入加载或释放失败与延迟。限 Editor 和 Development Build |
+| [Test/World/WorldM1StressRunner.cs](<../Assets/Scripts/Test/World/WorldM1StressRunner.cs>) | 按需挂载并绑定 Coordinator，执行 20 次往返、基线比较、耗时与内存采样、诊断清理；仅 Editor/Development 编译 |
 
 ## 数据库、身份与业务数据
 
@@ -92,7 +94,7 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [DataBase/Data/ChatMessage/ChatMessageService.cs](<../Assets/Scripts/DataBase/Data/ChatMessage/ChatMessageService.cs>) | 捕获/接受快照的消息用例；提交前 IsCurrent，插入与 100 条裁剪事务；旧字符串写入入口仅兼容。 |
 | [DataBase/Data/Emotion/EmotionDataMapper.cs](<../Assets/Scripts/DataBase/Data/Emotion/EmotionDataMapper.cs>) | EmotionData 与 EmotionRecord 的双向转换。 |
 | [DataBase/Data/Emotion/EmotionRecord.cs](<../Assets/Scripts/DataBase/Data/Emotion/EmotionRecord.cs>) | EmotionState 表模型：归属与情绪/生理/强度/时间等持久化字段。 |
-| [DataBase/Data/Emotion/SQLiteEmotionStorage.cs](<../Assets/Scripts/DataBase/Data/Emotion/SQLiteEmotionStorage.cs>) | IEmotionStorage 及 SQLite 实现；读最新/历史、保存、默认保留 20 条、按归属删除；调用者仍有名称键缺口。 |
+| [DataBase/Data/Emotion/SQLiteEmotionStorage.cs](<../Assets/Scripts/DataBase/Data/Emotion/SQLiteEmotionStorage.cs>) | IEmotionStorage 及 SQLite 实现；读最新/历史、保存、默认保留 20 条；调用者仍有名称键缺口。 |
 | [DataBase/Data/GlobalSession.cs](<../Assets/Scripts/DataBase/Data/GlobalSession.cs>) | 私有可变当前身份；CaptureSnapshot/IsCurrent；登录、退出、身份资料变化推进版本并广播失效。 |
 | [DataBase/Data/InteractionEvent/InteractionEventData.cs](<../Assets/Scripts/DataBase/Data/InteractionEvent/InteractionEventData.cs>) | InteractionEvent 表模型：类型、来源、上下文键、描述、影响与时间。 |
 | [DataBase/Data/InteractionEvent/InteractionEventRepository.cs](<../Assets/Scripts/DataBase/Data/InteractionEvent/InteractionEventRepository.cs>) | 事件插入、近期同上下文判断、每用户/角色最多 300 条裁剪。 |
@@ -142,18 +144,10 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | [Character/AI/Prompt/CharacterPromptProfile.cs](<../Assets/Scripts/Character/AI/Prompt/CharacterPromptProfile.cs>) | 角色 JSON 配置结构：人格、世界观、说话风格、禁止项、聊天/气泡/实时规则。 |
 | [Character/AI/Prompt/Emotion/EmotionData.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/EmotionData.cs>) | 运行时情绪/生理/强度/持续时间/归属 DTO，包含日期转换。 |
 | [Character/AI/Prompt/Emotion/EmotionGenerator.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/EmotionGenerator.cs>) | 按时间、工作日/周末和生理状态权重生成情绪；不是模型情绪分析。 |
-| [Character/AI/Prompt/Emotion/EmotionMemory.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/EmotionMemory.cs>) | 静态当前情绪缓存、加载/过期/再生成/保存/调试重置；默认与调用仍混用名称键，见 E01。 |
+| [Character/AI/Prompt/Emotion/EmotionMemory.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/EmotionMemory.cs>) | 静态当前情绪缓存、加载/过期/再生成/保存；默认与调用仍混用名称键，见 E01。 |
 | [Character/AI/Prompt/Emotion/EmotionType.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/EmotionType.cs>) | 情绪类型枚举。 |
 | [Character/AI/Prompt/Emotion/IrohaEmotionPromptBuilder.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/IrohaEmotionPromptBuilder.cs>) | 把 EmotionData 转为角色表达与情绪强度约束文字。 |
-| [Character/AI/Prompt/Emotion/IrohaProhibitedItems.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/IrohaProhibitedItems.cs>) | 默认角色禁止行为/表达的文字模板。 |
 | [Character/AI/Prompt/Emotion/IrohaStatusContext.cs](<../Assets/Scripts/Character/AI/Prompt/Emotion/IrohaStatusContext.cs>) | 按日期和时间计算长期心境与生理强度。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaBubblePrompt.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaBubblePrompt.cs>) | 默认主动搭话规则模板。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaCorePersonality.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaCorePersonality.cs>) | 默认彩叶人格文字模板，供默认 JSON 导出/旧构建器使用。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaMemoryContext.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaMemoryContext.cs>) | 把输入记忆文本格式化为旧角色 Prompt 区块；不提供向量/长期记忆检索。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaPromptBuilder.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaPromptBuilder.cs>) | 旧专用角色 Prompt 拼装器；当前 AIChat 主链用 CharacterPromptBuilder，未发现其直接调用。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaPromptJsonExporter.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaPromptJsonExporter.cs>) | 将默认模板写到 StreamingAssets/DefaultCharacterPrompt.json；调用会覆盖文件，当前未发现自动调用。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaRealtimeContext.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaRealtimeContext.cs>) | 旧构建器的聊天/气泡实时信息模板。 |
-| [Character/AI/Prompt/IrohaPrompt/IrohaWorldView.cs](<../Assets/Scripts/Character/AI/Prompt/IrohaPrompt/IrohaWorldView.cs>) | 默认世界观文字模板。 |
 | [Character/AI/Prompt/PromptContext.cs](<../Assets/Scripts/Character/AI/Prompt/PromptContext.cs>) | 一次 Prompt 的运行上下文 DTO：时间、搜索、记忆文本、情绪与关系。 |
 
 ## 主动气泡
@@ -224,22 +218,51 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 
 | 文件 | 含义、调用关系与限制 |
 | --- | --- |
-| [Art/Scenes/Editor/SakuramachiLoopSetup.cs](<../Assets/Scripts/Art/Scenes/Editor/SakuramachiLoopSetup.cs>) | Editor 配置场景循环与生成 Timeline/资源；可能保存/覆盖资源，先核对现有绑定。 |
-| [Art/Scenes/Editor/SakuramachiLoopValidation.cs](<../Assets/Scripts/Art/Scenes/Editor/SakuramachiLoopValidation.cs>) | 隔离项目的 Editor/batch 检查和播放验证入口；路径/写入行为需先核对，历史结果不代表当前场景通过。 |
 | [Art/Scenes/SakuramachiLoopClip.cs](<../Assets/Scripts/Art/Scenes/SakuramachiLoopClip.cs>) | Timeline PlayableAsset 与片段能力，创建循环 Playable。 |
 | [Art/Scenes/SakuramachiLoopTrack.cs](<../Assets/Scripts/Art/Scenes/SakuramachiLoopTrack.cs>) | Timeline Track 与 Mixer，将时间/速度交给场景循环，处理播放与恢复。 |
 | [Art/Scenes/SakuramachiSceneLoop.cs](<../Assets/Scripts/Art/Scenes/SakuramachiSceneLoop.cs>) | 以统一时间直接求列车/栏杆/六灯状态，裁剪、曲线、运动音频和原状态恢复；现行 180 秒循环所有者；增加 Editor/Development 验收观察。 |
 | [Art/Skybox/SkyboxRotator.cs](<../Assets/Scripts/Art/Skybox/SkyboxRotator.cs>) | 世界内容显式 TryActivate/Deactivate；实例化并旋转天空材质，停用/销毁恢复并释放，防止 Additive 未提交就改全局天空。 |
-| [Shaders/Basic/SetFaceMaterialHeadVector.cs](<../Assets/Scripts/Shaders/Basic/SetFaceMaterialHeadVector.cs>) | 把角色头部方向传给面部 Shader 以计算阴影；不能假设所有当前材质都使用它。 |
-| [Shaders/Improved2.0/Editor/CharacterStyleAMaterials.cs](<../Assets/Scripts/Shaders/Improved2.0/Editor/CharacterStyleAMaterials.cs>) | Editor A 版材质创建、切换/恢复工具；保留当前 Ramp/纹理/GUID。 |
+
+## 樱町小镇
+
+[独立场景说明](SakuramachiTown/README.md) 包含漫游路线与画质切换。Editor 下五个文件共同实现 TownBuild。
+
+| 文件 | 职责 |
+| --- | --- |
+| [Art/SakuramachiTown/Runtime/TownPresentation.cs](<../Assets/Scripts/Art/SakuramachiTown/Runtime/TownPresentation.cs>) | 控制漫游场景的画质、商店内外表现和天气 |
+| [Art/SakuramachiTown/Runtime/TownWalker.cs](<../Assets/Scripts/Art/SakuramachiTown/Runtime/TownWalker.cs>) | 步行、鼠标视角、碰撞和出生点复位 |
+| [Art/SakuramachiTown/Runtime/TownFlyDebug.cs](<../Assets/Scripts/Art/SakuramachiTown/Runtime/TownFlyDebug.cs>) | 开发调试飞行和预设机位 |
+| [Art/SakuramachiTown/Runtime/TownDoorPose.cs](<../Assets/Scripts/Art/SakuramachiTown/Runtime/TownDoorPose.cs>) | 读取列车时间，控制车门开合 |
+| [Art/SakuramachiTown/Runtime/TownInk.cs](<../Assets/Scripts/Art/SakuramachiTown/Runtime/TownInk.cs>) | URP 描边 Renderer Feature |
+| [Art/SakuramachiTown/Editor/TownBuild.cs](<../Assets/Scripts/Art/SakuramachiTown/Editor/TownBuild.cs>) | 从小镇资源和布局数据重建独立场景 |
+| [Art/SakuramachiTown/Editor/TownEnvironment.cs](<../Assets/Scripts/Art/SakuramachiTown/Editor/TownEnvironment.cs>) | 生成环境、商店与表现配置 |
+| [Art/SakuramachiTown/Editor/TownRail.cs](<../Assets/Scripts/Art/SakuramachiTown/Editor/TownRail.cs>) | 装配列车、栏杆、信号与声轨 |
+| [Art/SakuramachiTown/Editor/TownTexture.cs](<../Assets/Scripts/Art/SakuramachiTown/Editor/TownTexture.cs>) | 恢复地表等贴图的导入配置 |
+| [Art/SakuramachiTown/Editor/TownTest.cs](<../Assets/Scripts/Art/SakuramachiTown/Editor/TownTest.cs>) | 批处理进入 Play Mode 并执行漫游与表现检查 |
+
+## 动作重定向
+
+操作步骤见 [工作台说明](MOTION_RETARGET_WORKBENCH.md)。
+
+| 文件 | 职责 |
+| --- | --- |
+| [Editor/MotionRetarget/MotionRetargetWindow.cs](<../Assets/Scripts/Editor/MotionRetarget/MotionRetargetWindow.cs>) | 编辑器窗口与预览交互 |
+| [Editor/MotionRetarget/MotionRetargetProfile.cs](<../Assets/Scripts/Editor/MotionRetarget/MotionRetargetProfile.cs>) | 动作和骨骼的校准配置 |
+| [Editor/MotionRetarget/MotionRetargetSession.cs](<../Assets/Scripts/Editor/MotionRetarget/MotionRetargetSession.cs>) | 管理预览会话与临时对象 |
+| [Editor/MotionRetarget/RetargetRig.cs](<../Assets/Scripts/Editor/MotionRetarget/RetargetRig.cs>) | 处理骨骼映射与姿态 |
+| [Editor/MotionRetarget/MotionRetargetConstraints.cs](<../Assets/Scripts/Editor/MotionRetarget/MotionRetargetConstraints.cs>) | 脚部接触检测与约束 |
+| [Editor/MotionRetarget/MotionClipBaker.cs](<../Assets/Scripts/Editor/MotionRetarget/MotionClipBaker.cs>) | 对调整后的动作采样并烘焙为动画片段 |
+| [Editor/MotionRetarget/HumanoidFbxExport.cs](<../Assets/Scripts/Editor/MotionRetarget/HumanoidFbxExport.cs>) | 组织 Humanoid 动作的 FBX 导出 |
+| [Editor/MotionRetarget/FbxTakeWriter.cs](<../Assets/Scripts/Editor/MotionRetarget/FbxTakeWriter.cs>) | 将采样结果写入 FBX 动画轨道 |
 
 ## 樱花 VFX
+
+[早期独立演示的性能记录](M1/SakuraWeather_Benchmark.md) 仅用于历史对照。
 
 | 文件 | 含义、调用关系与限制 |
 | --- | --- |
 | [Assets/Dev/SakuraWeather/Runtime/Scripts/Controllers/SakuraWeatherController.cs](<../Assets/Dev/SakuraWeather/Runtime/Scripts/Controllers/SakuraWeatherController.cs>) | 三层樱花 VFX：引用初始化、接口校验、Profile 应用、随相机更新区域和密度。 |
 | [Assets/Dev/SakuraWeather/Runtime/Scripts/Data/SakuraWeatherProfile.cs](<../Assets/Dev/SakuraWeather/Runtime/Scripts/Data/SakuraWeatherProfile.cs>) | ScriptableObject 与 SakuraLayerSettings：分层密度、范围、偏移、VFX 参数/质量配置。 |
-| [Assets/Dev/SakuraWeather/Runtime/Scripts/Debug/SakuraOffsetConverter.cs](<../Assets/Dev/SakuraWeather/Runtime/Scripts/Debug/SakuraOffsetConverter.cs>) | 调试工具：将目标相对相机的位置转为层偏移，打印配置值。 |
 | [Assets/Dev/SakuraWeather/Runtime/Scripts/Debug/SakuraWeatherController.Debug.cs](<../Assets/Dev/SakuraWeather/Runtime/Scripts/Debug/SakuraWeatherController.Debug.cs>) | 同一 partial Controller 的 Gizmo、运行信息与质量调试入口；不是另一运行控制器。 |
 
 ## 工具、调试与自动测试
@@ -247,10 +270,9 @@ M2 基线新增 19 份脚本，历史接线与验收见 [M2 移交](M2/M2_IMPLEM
 | 文件 | 含义、调用关系与限制 |
 | --- | --- |
 | [Editor/M0DatabaseTests.cs](<../Assets/Scripts/Editor/M0DatabaseTests.cs>) | Editor NUnit 数据/会话与模型协议测试，临时数据库、迁移/隔离/改名/级联/回滚/会话失效；共 12 项历史验证。 |
-| [Test/EmotionBuildDebugTest.cs](<../Assets/Scripts/Test/EmotionBuildDebugTest.cs>) | SampleScene 挂载的 F9–F12 情绪读写/删除调试；使用默认名称键，不是隔离自动测试，勿在真实库调试数据清理。 |
 | [Tools/PasswordHasher.cs](<../Assets/Scripts/Tools/PasswordHasher.cs>) | 当前密码 SHA256 哈希与比较，未加盐/成本参数；安全升级须兼容旧哈希。 |
 | [Tools/TextMeshProMaxWidth.cs](<../Assets/Scripts/Tools/TextMeshProMaxWidth.cs>) | 限制 TMP 文本布局最大宽度，配合消息气泡自适应。 |
 
 ## 反向定位常见需求
 
-修改输入/回复顺序先看 ConversationService；修改角色设定先看 CharacterPromptProfile/Loader/Builder；修改归属与删除先看 UserRepository/CharacterRepository/Migrator；修改情绪先核对 E01；修改窗口先看 IWindowService，再找 Presentation 消费者；修改站台先看循环说明和已实现 WorldScope 与内容绑定。不要把旧字符串重载或专用 Iroha 构建器作为新异步功能的入口。
+修改输入/回复顺序先看 ConversationService；修改角色设定先看 CharacterPromptProfile/Loader/Builder；修改归属与删除先看 UserRepository/CharacterRepository/Migrator；修改情绪先核对 E01；修改窗口先看 IWindowService，再找 Presentation 消费者；修改站台先看循环说明和已实现 WorldScope 与内容绑定。不要把旧字符串重载作为新异步功能的入口。

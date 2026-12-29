@@ -12,6 +12,8 @@
 
 ## 手动验收
 
+> 本文记录第 2 步的本地 Lua A 和旧按键。当前版本从 YooAsset 活动内容包读取 Lua，动作中按 0 取消，按 4 坐长椅。接线和测试流程见 [动作接口](API_EVENTS.md) 与 [热更新异常验收](LUA_VENDING_DAY6.md)。
+
 1. 使用不含真实 config.json、运行库或日志的项目副本。用 Unity 2021.3.21f1c1 打开，在 Build Settings 确认 Windows x86_64，并沿用第 1 步验证通过的构建后端。
 2. 运行 Tools → Hot Update → Build Lua Vending Test，选择空目录。启动 LuaVendingTest.exe，确认 run_log.txt 中的 Database initialized 路径在 exe 旁的 LuaTestData，再登录测试账号。
 3. 进入樱町，等待欢迎镜头结束和 Interactive。小键盘 1、2 分别完成红机、白机交互，各只播放一次音效和提示，并回到 Home。日志应依次出现 MoveToPOI、Wait、Feedback、Wait、MoveToPOI、Complete 和 End: Success。

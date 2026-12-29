@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEngine;
 
 public static class EmotionMemory
@@ -133,28 +132,4 @@ public static class EmotionMemory
             Debug.LogError($"Emotion Load Failed: {e}");
         }
     }
-
-    // =========================
-    // 手动重置（调试用）
-    // =========================
-
-    public static void ResetEmotion()
-    {
-        currentEmotion = null;
-
-        storage.DeleteAll(
-            DefaultUserId,
-            DefaultCharacterId
-        );
-
-        GenerateNewEmotion(DefaultUserId,DefaultCharacterId);
-    }
 }
-
-// 默认的文件存储实现
-/*public class FileStorage : IEmotionStorage
-{
-    private string path = Path.Combine(Application.persistentDataPath, "iroha_emotion.json");
-    public void Save(EmotionData data) => File.WriteAllText(path, JsonUtility.ToJson(data, true));
-    public EmotionData Load() => File.Exists(path) ? JsonUtility.FromJson<EmotionData>(File.ReadAllText(path)) : null;
-}*/

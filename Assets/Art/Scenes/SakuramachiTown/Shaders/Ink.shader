@@ -26,7 +26,7 @@ Shader "Hidden/SakuramachiTown/Ink" {
     float stroke=smoothstep(.003,.026,max(edge.x,edge.y));
     float weight=(1-smoothstep(13,51,z))*.34+.082;
     half petals=smoothstep(.055,.2,c.r-c.g)*smoothstep(.036,.105,c.b-c.g);
-    weight*=1-.62*petals;
+    weight*=1-.965*max(petals,smoothstep(.012,.062,min(c.r-c.g,c.b-c.g))*smoothstep(.10,.29,c.r));
     half3 ink=c.rgb*half3(.24,.22,.34)+half3(.044,.038,.074);
     return half4(lerp(c.rgb,ink,stroke*weight),c.a);
    }

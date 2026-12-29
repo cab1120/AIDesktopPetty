@@ -115,6 +115,8 @@ TryEnterWorld 返回 true 只表示请求已接受，不表示已加载完成。
 
 ## 6. 复验与下一阶段输入
 
+> 本文的文件表记录 M1 当时的实现。后续清理已移除两个 DebugHarness 和 SampleScene 的 Test 对象。重复往返与故障注入保留为可选组件，当前挂载方式见 [README](../../README.md)。
+
 WorldM1StressRunner 在 Play Mode 下使用 Inspector 上下文菜单 M1-7 / Run 20 Round Trips，默认 20 次、Explore 停留 2 秒、桌面稳定等待 0.5 秒、迁移超时 30 秒；运行前绑定 Coordinator 并从 Desktop 开始。这不是每轮完整 180 秒站台演出验收。Diagnostic Cleanup 是单独菜单；不要拿真实数据库或包含敏感信息的日志做实验。
 
 压力测试采样 CSV 写到 Application.persistentDataPath/m1-world-stress-yyyyMMdd-HHmmss.csv；日志输出环境、采样和进入/退出 P50/P95。诊断清理样本当前写到 Unity 日志，不能假定已自动附入压力 CSV。本轮不打开实际运行日志或 CSV。

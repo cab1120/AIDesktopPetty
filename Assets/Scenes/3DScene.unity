@@ -1305,7 +1305,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animator: {fileID: 1632515161}
   navigator: {fileID: 1632515164}
-  speedDampTime: 0.12
   startWalkThreshold: 0.25
   stopWalkThreshold: 0.08
   transitionDampTime: 0.08
@@ -5985,7 +5984,6 @@ GameObject:
   - component: {fileID: 1533573266}
   - component: {fileID: 1533573265}
   - component: {fileID: 1533573268}
-  - component: {fileID: 1533573267}
   m_Layer: 0
   m_Name: SakuramachiWelcome
   m_TagString: Untagged
@@ -6031,19 +6029,6 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 8
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1533573267
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1533573264}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecad3a716ee90de40bce260ffcfa68b8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  welcome: {fileID: 1533573268}
 --- !u!114 &1533573268
 MonoBehaviour:
   m_ObjectHideFlags: 0

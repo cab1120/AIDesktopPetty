@@ -14,7 +14,7 @@
 3. 在 Unity 使用 Tools → Hot Update → Build and Stage B001，选择空的输出目录。Build 留作构建证据，Server 是可直接托管的静态目录。构建只生成 B001，内置拷贝模式固定为 None。
 4. 使用第四步的 127.0.0.1:8765 源站。先放齐 Server/B001 的清单和 Bundle，再更新根目录 release.json。或先停止旧源站，使用新生成的 Server 作为同一端口的根目录。
 5. 重启同一个 exe，确认 Ready Remote B001。普通小键盘 1 应去红机。Shift 加小键盘 1 后，红机注入失败，角色实际走到白机，播放 B 的双音并显示白机提示，最后返回 Home。可用小键盘 2 反向重测。
-6. B 交互途中按 4，确认没有后续备用移动或新增反馈。停源站重启后从内置 A 再核对提示与音效。确认 Player 摘要不变。
+6. B 交互途中按 0，确认没有后续备用移动或新增反馈。停源站重启后从内置 A 再核对提示与音效。确认 Player 摘要不变。
 
 Export Release 菜单也可为手动构建产物导出独立 release.json。它读取选定版本目录下的 HotContent.version，并对当前导入的 Lua/JSON 计算摘要，因此手动构建与导出之间应保留同一份源资产。
 

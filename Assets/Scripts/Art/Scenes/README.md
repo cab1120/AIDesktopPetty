@@ -20,7 +20,7 @@
 
 ## 场景与资源
 
-已绑定场景为 Assets/Scenes/3DScene.unity，选择 Scene/Sakuramachi Scene Loop 查看 Timeline。独立场景不在当前 Build Settings，也未接入桌宠世界切换。
+已绑定场景为 Assets/Scenes/3DScene.unity，选择 Scene/Sakuramachi Scene Loop 查看 Timeline。该场景已加入 Build Settings，由桌面入口通过 WorldCoordinator 加载。
 
 当前 Generated/Sakuramachi180.playable 已有四个非空 AudioClip 引用，3DScene 的 movementLoop 也非空。旧“只有空音轨”的说明不适用于当前资源；本次未播放验证听感。
 
@@ -32,11 +32,7 @@
 - 行驶声 AudioSource 由脚本独占，固定音效使用 Timeline 声源，避免同声源双重控制。
 - 位置相对 Railway Frame；当前右侧黑幕位于负 X，列车沿正 X 行驶。移动黑幕/改模型尺寸后重新校准边界与裁剪平面。
 - 列车裁剪 Shader 同时处理车体/描边/深度/阴影；灯用实例 MaterialPropertyBlock，不改共享材质。
-- Tools > Sakuramachi > Set Up 180 Second Scene Loop 是配置操作，执行前检查现有绑定与音轨并保留副本；不要用重建覆盖手工编辑。
+- 保留现有 Timeline、音频和轨道绑定。新增世界使用独立的场景绑定。
 - 时间、曲线、音频位置或材质变化后，重测关键时间和两轮播放，不能沿用旧版本的通过结论。
 
-## 历史资料
-
-旧长教程曾记录 30/45/65 时间表，当前仓库已不包含该教程及其 HTML，不再提供失效链接。本文件是现行时序依据；产品级进入/退出和新欢迎演出尚未接通，拆任务见 [实现指南](../../../../docs/IMPLEMENTATION_GUIDE.md)。
-
-.ai 中 2026-09-15 的独立工程验证记录仅为历史。现行代码增加了曲线参数、改变时间并绑定音频；本次静态核对不替代当前 Unity 编译、Player 播放、遮挡和听感验证。
+欢迎和世界退出的接线见 [架构说明](../../../../docs/ARCHITECTURE.md)。独立漫游场景的车门与声轨见 [小镇铁路说明](../../../../docs/SakuramachiTown/02-Rail.md)。

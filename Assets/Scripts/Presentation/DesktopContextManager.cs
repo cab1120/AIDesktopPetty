@@ -14,9 +14,6 @@ public class DesktopContextManager : MonoBehaviour
     [Header("设置")]
     public float stayThreshold = 5f; // 停留多时长（秒）
     public float checkInterval = 1f; // 检查频率
-    
-    //测试用
-    public BubbleUIManager bubbleUI;
 
     void Start()
     {
@@ -55,6 +52,4 @@ public class DesktopContextManager : MonoBehaviour
         }
 
     }
-    //测试用
-    
 }

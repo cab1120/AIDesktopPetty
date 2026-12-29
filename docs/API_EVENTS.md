@@ -110,7 +110,7 @@ ChatTurn 是不可变契约：TurnId、UserMessageId、Input、Session、Created
 
 World InstanceId 与会话版本不是同一令牌。资源操作暂无真实中断 Unity 场景加载的取消接口；Entering 中请求退出后等待结果并释放。释放失败保留句柄，桌面恢复失败保留快照与 Scope；只有全部完成才广播 Desktop。普通聊天取消策略不能从暂停主动气泡推断。
 
-压力工具与故障后端存在，但不把工具存在写成所有故障验收通过；已确认结论、内存口径与下一阶段准则见 [M1 报告](M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。M2 已接本地动作，新增业务阶段通知/外部命令仍需复用世界寿命并定义身份、取消和补偿。
+压力测试与资源故障注入限 Editor 和 Development Build，需在隔离副本按需挂载。接线步骤见 [README](../README.md)，历史验收结论与内存口径见 [M1 报告](M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。M2 已接本地动作，新增业务阶段通知/外部命令仍需复用世界寿命并定义身份、取消和补偿。
 
 ## M2 体验、角色与本地动作
 

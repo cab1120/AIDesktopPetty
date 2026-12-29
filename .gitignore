@@ -78,3 +78,11 @@ crashlytics-build.properties
 .vscode
 Build
 .ai/
+
+# Local editor, driver and build artifacts at the project root
+/Bundles/
+/%SystemDrive%/
+/NVIDIA Corporation/
+/PMX2FBX_InstallerChecked.txt
+/identifier.sqlite
+/run_log.txt

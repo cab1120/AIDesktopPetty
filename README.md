@@ -2,7 +2,17 @@
 
 这是一个 Unity Windows 桌面 AI 陪伴项目。当前提供登录、角色管理、聊天、历史记录和前台感知主动气泡；可从桌面进入樱町 3D 站台并返回。M1 接通世界进入/退出与失败恢复，M2 新增欢迎演出、NavMesh 角色导航/转身、POI、本地动作队列与饮料机交互。世界动作目前由 Editor/Development 调试键触发，LLM 动作解析及产品命令 UI 尚未接入。
 
-核对日期：2026-10-28；代码基线 Git fca770f。用户将 fbe7f08 之后的更新归为 M2，新增 19 份脚本，详见 [M2 实现与移交](docs/M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。**用户已确认 M2 在 Windows Player 验收通过**；本次文档工作未重新运行 Unity，未另提供逐项测试记录或 M2 压力采样。**M1 已通过用户最终验收**，20 次往返结构计数回基线，可回收资源高水位记录仍保留在 [M1 报告](docs/M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)；该历史采样不自动覆盖 M2 新增对象。M0 已知缺口继续保留。
+M1、M2 的历史验收与当时的实现分别见 [M1 报告](docs/M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md) 和 [M2 移交](docs/M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。两阶段已获用户确认。后续新增的动作、热更新和小镇需单独验收。
+
+## 场景与玩法入口
+
+| 场景 | 用途 | 修改入口 |
+| --- | --- | --- |
+| [SampleScene](Assets/Scenes/SampleScene.unity) | 启动、登录、热更状态、桌面与世界往返 | [世界协调器](Assets/Scripts/Application/World/WorldCoordinator.cs) 和 [世界配置](Assets/Config/Worlds) |
+| [3DScene](Assets/Scenes/3DScene.unity) | 由桌面加载的站台，含欢迎、角色、POI、列车和交互 | [站台绑定](Assets/Scripts/Art/Scenes/SakuramachiWorldBindings.cs)、[角色动作](Assets/Scripts/Art/Scenes/SakuramachiActorActions.cs) |
+| [SakuramachiTown](Assets/Scenes/SakuramachiTown.unity) | 独立漫游，直接打开场景运行，未加入桌面构建 | [小镇说明](docs/SakuramachiTown/README.md)、[后续对接](docs/SakuramachiTown/06-Interfaces.md) |
+
+替换或新增世界时，先核对 WorldCatalog、WorldDefinition、Build Settings 和场景内的 WorldRuntimeBindings。进入、退出和失败重试都走 WorldCoordinator。场景专属的欢迎、POI 和玩法由各自的内容绑定管理。
 
 ## 阅读入口
 
@@ -13,12 +23,12 @@
 | 修改角色、欢迎、POI 或本地动作 | [M2 实现与移交](docs/M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md) → [接口](docs/API_EVENTS.md) → 源码 |
 | 修改世界、资源或站台；理解 M1 验收 | [M1 实现与验收报告](docs/M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md) → 架构与接口 → 源码 |
 | 修改聊天、账户数据或窗口 | [M0 不变量与验收状态](docs/M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md) → [接口与事件](docs/API_EVENTS.md) → 源码 |
-| Lua 与热更首周实施 | [七天详细计划](docs/LUA_HOT_UPDATE_WEEK1_PLAN_2026-11-14.md)：逐脚本、资源/包体、每日交付与验收；C# 与 Lua 都可写运行时逻辑 |
+| 饮料机 Lua 与内容发布 | [A/B 发布](docs/LUA_VENDING_DAY5.md)、[异常验收](docs/LUA_VENDING_DAY6.md)、[首周原计划](docs/LUA_HOT_UPDATE_WEEK1_PLAN_2026-11-14.md) |
 | M2 之后的实施路线与成本 | [2026-11-14 后续计划](docs/ROADMAP_AFTER_M2_2026-11-14.md)：先 Lua/最小热更，后移动/内容与 AI；行为树条件升级 |
 | 将原计划拆为实现任务 | 本 README + 原计划 → [实现定位与拆任务指南](docs/IMPLEMENTATION_GUIDE.md) |
 | 理解重构原因、准备面试 | [逐脚本重构报告](docs/M0/M0_IMPLEMENTATION_REPORT_2026-09-30.md)；[第一阶段报告](docs/M0/SESSION_REFACTOR_REPORT_2026-09-30.md)是历史记录 |
 
-[原计划 PDF](output/pdf/AI_Desktop_Companion_Updated_Plan_2026-09-21.pdf)本轮不更新。原 docs/PROJECT_PLAN.md 已在用户提交中移除，当前任务定位由实现指南承接。遇到其中的旧接口、旧列车时序或旧验证状态，以当前源码和上述文档核对后的事实为准。AI 协作规则在 [AGENTS.md](AGENTS.md)。
+[原计划 PDF](output/pdf/AI_Desktop_Companion_Updated_Plan_2026-09-21.pdf) 和阶段报告记录历史设计，当前接线以源码、场景和包清单为准。协作规则见 [AGENTS.md](AGENTS.md)。
 
 ## 已实现内容与边界
 
@@ -33,7 +43,7 @@
 | UI 布局 | DesktopPetLayoutController + Profile 统一登录、折叠、聊天、管理布局 | 世界状态由 WorldCoordinator 独立管理；布局模式不是 World 状态 |
 | 樱町站台 | 180 秒列车/栏杆/六灯循环、Timeline 音频、樱花 VFX、天空、人物材质；Additive 进入/退出与失败恢复 | 业务级列车阶段事件仍未提供 |
 | M2 世界体验 | 欢迎镜头、NavMesh 导航与转身、有界动作队列。站台角色可从 Home 播放红机、白机、伸懒腰和坐长椅四个动作，再回到循环待机 | Speak 仅日志。调试键在 Editor 和 Development Player 启用 |
-| 后续技术 | 当前使用协程、内置资源、NavMeshAgent、Animator 和 Timeline | 未安装 YooAsset、UniTask、Cinemachine、HybridCLR；无自有 asmdef；LLM 驱动 Action、房间、多人是规划 |
+| 资源与脚本 | 站台场景走本地 Additive 加载。饮料机由 xLua 编排，YooAsset 管理 Lua、配置与音效 | 世界场景没有通过 YooAsset 分发。LLM 驱动 Action、房间与多人仍属规划 |
 
 ## 环境、配置与启动
 
@@ -46,7 +56,7 @@
 3. 保留 [DefaultCharacterPrompt.json](Assets/StreamingAssets/DefaultCharacterPrompt.json)。启动时验证文件存在且非空；初次创建默认角色时将 JSON 写入库，修改文件不会自动覆盖已存在角色。
 4. 首次启动默认账号为 DefaultUser / 123456，角色 DefaultCharacter，权限 Admin。登录页会预填；使用已有库时输入已有账号和角色。这是开发默认行为，用户决定后续安全阶段加固。
 5. 登录后通过世界入口进入樱町，返回操作经 WorldCoordinator；WorldCatalog/Definition/Presentation 配置位于 Assets/Config/Worlds，当前 worldId 为 sakuramachi、世界窗口 1280×720。进入前暂停主动气泡并保存桌面表现，退出成功后恢复。
-6. 世界提交后自动进入欢迎 Intro，恢复镜头后才开放 Interactive。在 Editor/Development 中，从 Home 的 Idea 待机按主键盘或小键盘 `1` 试红机、`2` 试白机、`3` 伸懒腰、`4` 坐长椅。按 `0` 取消，按 `Home` 请求返回 Home。独立场景调试条件见 M2 移交。
+6. 世界提交后自动进入欢迎 Intro，恢复镜头后才开放 Interactive。在 Editor/Development 中，从 Home 的 Idea 待机按主键盘或小键盘 `1` 试红机、`2` 试白机、`3` 伸懒腰、`4` 坐长椅。按 `0` 取消，按 `Home` 请求返回 Home。独立场景调试需显式打开 standaloneTestMode，正式世界保持关闭。
 7. Editor 检查 UI/数据；构建 Windows x86_64 Player 检查真正的桌面窗口。Editor 不能替代 Windows Player 原生窗口验证。
 
 | 配置项 | 含义与默认值 |
@@ -119,47 +129,29 @@ SessionSnapshot 固定请求时的用户/角色 ID、名称、权限和会话版
 - 旧库匿名副本保留 4 个角色（3 个可用、1 个隔离），关系状态/事件数量未变。2026-10-01 用户确认原库已成功迁移并登录；本次文档工作未读取原库或日志。
 - 仍需逐项验证：连续输入与切角色/退出取消、网络超时/HTTP/断网、主动气泡销毁/停用、多屏/DPI和窗口交互。完整矩阵见 [M0 移交](docs/M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md)。这些 M0 证据缺口不因 M1 验收自动关闭。
 
-此前 M0 审计发现：AIChat.AIPrompt/AIBubblePrompt 向 EmotionMemory.GetCurrentEmotion 传入名称，初始化和场景挂载的 EmotionBuildDebugTest 也使用名称常量，可能使改名后的情绪失联、ID 级联无法清理这些记录；调试组件 F9–F12 可读写/删除这类情绪数据。另有前台标题的 Unity 日志、无盐 SHA256 密码、默认管理员，以及成功回复落库后关系更新异常的终态风险。证据与入口见 [架构缺口 E01–E04](docs/ARCHITECTURE.md)。这些是待处理项，本轮没有修改功能代码。
+情绪初始化与 AIChat 仍把名称当作 ID，改名后可能找不到历史情绪。前台标题原文、密码策略和关系写入异常等缺口见 [架构 E01–E04](docs/ARCHITECTURE.md)。
 
-## 世界生命周期与交给其他模型的事实
+## 世界生命周期
 
 M1 当前链路：WorldEntryButton → WorldCoordinator → WorldScope + IResourceService（LocalSceneResourceService）→ Additive 3DScene → WorldRuntimeBindings + SakuramachiWorldBindings。WorldPresentationController 保存/恢复 DesktopPresentationSnapshot，交接窗口、相机、AudioListener、输入和环境内容。WorldNavigationPanel 请求返回。
 
 状态为 Desktop → Entering → Explore → Exiting → Desktop。加载中退出为逻辑取消，等待加载返回后释放资源；释放或桌面恢复失败保留 Exiting 与 Scope，可 RequestExit 重试，不能假报 Desktop。WorldScope.InstanceId 区分世界实例，不替代会话 SessionVersion。详见 [架构](docs/ARCHITECTURE.md)、[接口](docs/API_EVENTS.md)和 [逐脚本 M1 报告](docs/M1/M1_IMPLEMENTATION_AND_ACCEPTANCE_2026-10-05.md)。
 
-IResourceService、WorldScope、WorldActionQueue 和 WorldActionExecutor 已实现；IWorldService、LLM 动作解析和业务级 OnTrainStop 仍未实现。当前资源后端是 Build Settings 本地场景，未接 YooAsset。
+IResourceService、WorldScope、WorldActionQueue 和 WorldActionExecutor 已实现；IWorldService、LLM 动作解析和业务级 OnTrainStop 仍未实现。世界场景使用 Build Settings 本地后端。
 
 M2 在 Explore 提交后通过 IWorldExperienceStarter 启动 SakuramachiExperienceController。世界四态负责加载/卸载，体验的 Inactive/Intro/Interactive/Stopping 负责欢迎与动作开放：Explore 期间仍可能在 Intro。欢迎使用独立 Camera Pose 驱动真实相机，完成/跳过并恢复镜头后激活动作队列；退出先取消体验、动作、欢迎和导航，再沿 M1 释放世界。
 
-本地请求沿 WorldActionQueue → WorldActionExecutor → CharacterFacade → Navigator/Look/Animation 执行。等待上限默认 4，具备请求去重、超时、取消与三态结果；MoveToPOI 要求位置和最终朝向均完成。POI 为 sakuramachi.vending.red、sakuramachi.vending.white、sakuramachi.home，LookTarget 使用配置的 Y 轴角度。
+站台动作在 Interactive 后由 SakuramachiActorActions 接收，沿 WorldActionQueue、WorldActionExecutor、CharacterFacade 执行。当前支持红白饮料机、伸懒腰、坐长椅和五个心情动作。按键与参数见 [动作接口](docs/API_EVENTS.md)。
 
-[Lua 第 5 步发布](docs/LUA_VENDING_DAY5.md)记录内置 A001 与远端 B001 的对照。[Lua 第 6 步异常验收](docs/LUA_VENDING_DAY6.md)提供候选失败、运行异常与取消的测试入口。
+## 内容、测试与构建产物
 
-Lua 首周第 2 步将饮料机的移动对齐、交互等待 0.7 秒、成功反馈、停留 2.8 秒和返回 Home 交给本地 Lua A 编排。C# 队列仍执行动作，体验上下文固定进入时的会话、世界和内容版本。接线和验收见 [Lua A 实施与验收](docs/LUA_VENDING_DAY2.md)。
-
-首周第 5 步新增 B001 的备用饮料机分支、活动版本音效与提示、隔离故障注入和发布构建菜单。使用同一份验收 Player 对比 A/B 的操作与记录见 [B001 实施与验收](docs/LUA_VENDING_DAY5.md)。
+- 内置 A001 在 [StreamingAssets/yoo](Assets/StreamingAssets/yoo/HotContent)。[HotContent](Assets/HotContent) 是后续版本的构建输入。根目录 Bundles 为可再生成的构建输出。
+- xLua 从 [LuaBindingConfig.cs](Assets/XLua/Editor/LuaBindingConfig.cs) 读取生成配置。更改后用 Unity 的 `XLua > Generate Code` 重新生成 [Gen](Assets/XLua/Gen) 并检查 link.xml。无需导入插件示例。
+- 数据与聊天协议测试在 [M0DatabaseTests.cs](Assets/Scripts/Editor/M0DatabaseTests.cs)。热更验收用 [隔离构建菜单](Assets/Scripts/Test/HotUpdate/Editor/LuaVendingTestBuild.cs)。测试工程不带真实配置、数据库或日志。
+- 正式启动场景不挂载测试对象。在隔离场景副本中按需添加 [压力测试](Assets/Scripts/Test/World/WorldM1StressRunner.cs) 并绑定 Coordinator。测试加载或释放失败时，把 [故障注入器](Assets/Scripts/Test/World/FaultInjectingResourceService.cs) 的 Inner 指向本地资源服务，再把协调器的资源服务指向注入器。两项工具限 Editor 和 Development Build。
+- 角色重定向和正式动作仍会读取 `Assets/Art/Animations/Test` 下的 FBX。改动素材前检查场景、Animator、导入工具和路径引用。
 
 SakuramachiSceneLoop 独占列车/栏杆/灯：0 秒预警、3 秒红灯、5 秒落杆完成、10 秒出洞、20 秒停稳并抬杆、23 秒绿灯、25 秒抬杆完成、35 秒发车、45 秒隐藏、180 秒循环。欢迎演出只控制角色/镜头并消费循环阶段；跳过欢迎不改变列车时间。Timeline 音轨、movementLoop 已有资源，八份 A 材质保留当前配色/纹理，见 [列车说明](Assets/Scripts/Art/Scenes/README.md)和 [材质说明](Assets/Scripts/Shaders/Improved2.0/README.md)。
-
-将本 README 与原计划交给 LLM 时，要求它：
-
-1. 列出计划与当前事实的差异，把 M0 会话/数据、已验收 M1 生命周期和 M2 已有欢迎/角色/动作链作为基线，避免重复建设。
-2. 每项任务写清触发、脚本/场景路径、已有接口、待新增接口、数据/寿命归属、取消与失败补偿、验收证据。
-3. 保留 M0 缺口和 M1 内存记录；基于 M2 补运行验收、产品入口、表情资源与 LLM 命令接入，资源后端扩展另行决定。
-4. 拟议接口标注“待新增”；改结构前核对引用图，保留 .meta GUID，不先全仓库搬目录或统一 DontDestroyOnLoad。
-5. 给出具体实现步骤和仍需用户决定的问题。原计划是方向输入，当前代码是实现证据；本轮更新文档不授权后续功能实施。
-
-即使只提供本 README 与原计划，也可按下面的现有入口定位任务；方法签名和序列化引用仍需源码确认。以下前三个路径前缀为 `Assets/Scripts/`。
-
-| 计划中的工作 | 现有修改入口 | 必须额外设计的内容 |
-| --- | --- | --- |
-| 聊天、搜索、失败/重试 | Character/Conversation/ConversationService.cs；Character/AI/AIChat 目录的 AIChat.cs、ChatReplyResult.cs、ChatContextBuilder.cs；DataBase/Data/ChatMessage/ChatMessageService.cs | 故障注入、回复保存后的关系异常语义、重试幂等性 |
-| 数据、角色与情绪 | DataBase/DatabaseSchemaMigrator.cs、DataBase/Data/Character/CharacterRepository.cs、DataBase/Data/UserData/UserRepository.cs；Character/AI/Prompt/Emotion/EmotionMemory.cs、DataBase/Data/Emotion/SQLiteEmotionStorage.cs | 情绪稳定 ID 与历史映射/隔离；认领事务与旧数据兼容 |
-| 进入/退出桌面状态 | Character/UI/Layout/DesktopPetLayoutController.cs、Platform/Windows/IWindowService.cs、Presentation/Window/*、Character/AI/AutoTalk/AIContextReactionManager.cs | 复用 Application/World 下协调器、表现快照与恢复；新功能明确普通聊天策略和世界异步失效 |
-| 站台、欢迎与交互 | Assets/Scenes/3DScene.unity；Assets/Scripts/Art/Scenes/SakuramachiExperienceController.cs、Presentation/World/WelcomeSequenceController.cs、Character/World/*、Application/World/Actions/* | 欢迎/POI/可取消本地动作已有；产品 UI、表情、LLM 解析及列车阶段接口待接 |
-| 资源、材质、VFX | Assets/Dev/SakuraWeather/Runtime/Scripts、Assets/Scripts/Shaders/Improved2.0、当前场景声源/音轨 | 复用 IResourceService/WorldScope 所有权；引入新后端前测失败补偿、内存与闭环回归 |
-
-完整入口与任务模板在 [IMPLEMENTATION_GUIDE.md](docs/IMPLEMENTATION_GUIDE.md)。保留 Assets/Scripts、Assets/Dev/SakuraWeather 和实际 UI 预制体目录 **Assets/Prefab**。
 
 ## 授权与素材
 

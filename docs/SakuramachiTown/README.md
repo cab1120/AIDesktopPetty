@@ -1,5 +1,9 @@
 # 樱町 V6 · Unity 接入与画面汇报
 
+当前独立场景为 V8。[打开三版同机位对照网页](index.html) · [V7 光照与烘焙维护](V7.md)。本页保留 V6 接入说明和历史截图。
+
+V8 的日影、远景、水面、车漆与店内暖色见 Town.shader。轮轴装饰和八百屋货品为 Unity 编辑器生成的静态网格，已经保存进独立场景。TownFinish.cs 是一次性迁移工具，不要在已升级的场景重复执行。新轮轴机位只在 TownTest 中临时移动相机。网页资源保留 images、V7/C 和 V8/A 的相对位置。可在项目根目录运行 `node docs/SakuramachiTown/CheckReport.cjs docs/SakuramachiTown/index.html` 检查版本切换与图片尺寸。
+
 ![主街实拍](images/High.png)
 
 **当前交付是独立漫游场景。** 在 Unity 2021.3.21f1c1 的 Project 窗口打开 [SakuramachiTown.unity](../../Assets/Scenes/SakuramachiTown.unity)，按 Play 后点击 Game 窗口。无需先运行桌宠、手动导入插件或重新生成。保留原项目入口、3DScene 和构建清单。Blender 文件仍在项目外。

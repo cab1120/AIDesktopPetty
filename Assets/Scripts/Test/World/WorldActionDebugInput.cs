@@ -1,4 +1,3 @@
-
 using AIDesktopPetty.Art.Scenes;
 using UnityEngine;
 
@@ -20,8 +19,9 @@ public sealed class WorldActionDebugInput : MonoBehaviour
 
     [Header("独立 3DScene 测试")]
     [SerializeField]
-    private bool standaloneTestMode = true;
+    private bool standaloneTestMode;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     private bool standaloneInitialized;
 
     private const string RedVendingId =
@@ -45,10 +45,8 @@ public sealed class WorldActionDebugInput : MonoBehaviour
 
     private void Start()
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (standaloneTestMode)
             InitializeStandalone();
-#endif
     }
 
     // =====================================================
@@ -140,8 +138,6 @@ public sealed class WorldActionDebugInput : MonoBehaviour
 
     private void Update()
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-
         // F1：保留之前的独立场景初始化逻辑
         if (standaloneTestMode &&
             Input.GetKeyDown(KeyCode.F1))
@@ -245,8 +241,6 @@ public sealed class WorldActionDebugInput : MonoBehaviour
                 parameter: "Wave",
                 durationSeconds: 1.5f));
         }
-
-#endif
     }
 
     private static bool Pressed(
@@ -448,4 +442,5 @@ public sealed class WorldActionDebugInput : MonoBehaviour
 
         Debug.Log("[M2] 独立测试资源已清理");
     }
+#endif
 }

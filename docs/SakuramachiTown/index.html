@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>樱町 / 三版画面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#202e3d;font:15px/1.65 "Microsoft YaHei",sans-serif}main,header{max-width:1280px;width:94%;margin:auto}header,.bar,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{padding:24px 0 15px;border-bottom:1px solid #cad1ce}b,small{letter-spacing:1px}small{color:#53706c}h1{font:600 clamp(24px,3vw,38px) Georgia,"Microsoft YaHei";margin:0}h2{margin:0;font-size:21px}p{margin:5px 0 12px}button,a{font:inherit;cursor:pointer;color:inherit;border:1px solid #d2d7d3;background:transparent;padding:6px 14px;border-radius:7px;text-decoration:none}button:hover,a:hover{background:#e7efed}button.on{background:#145e57;border-color:#145e57;color:white}button:disabled{opacity:.45;cursor:default}nav{justify-content:flex-start;gap:5px}.bar{padding:15px 0}#tabs{margin-bottom:14px}#tabs button{background:white;padding:4px;text-align:left;font-size:13px;width:calc(12.5% - 5px);min-width:75px;overflow:hidden}#tabs img{width:100%;display:block;border-radius:4px;margin-bottom:3px}#tabs .on{color:#145e57;box-shadow:0 0 0 2px #145e57;font-weight:bold}
+#frame{position:relative;overflow:hidden;border-radius:10px;aspect-ratio:16/9;background:#142434;touch-action:pan-y;--cut:47%;--zoom:1;--focus:50% 50%}figure{margin:0;position:absolute;inset:0;overflow:hidden}figure img{width:100%;height:100%;transform-origin:var(--focus);transform:scale(var(--zoom));display:block}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#rule{position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 6px #0006;pointer-events:none}#rule:before{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#145e57;border-radius:50%;font:bold 22px/40px Arial;text-align:center;width:40px}input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize}#frame:focus-within{outline:3px solid #e0979f}figcaption{position:absolute;top:14px;left:14px;background:#102436de;color:white;border-radius:5px;padding:4px 12px}#new figcaption{right:14px;left:auto;background:#0e574fe6}#frame.side{aspect-ratio:32/9}#frame.side #old{right:50%;clip-path:none}#frame.side #new{left:50%}#frame.side input,#frame.side #rule{display:none}section{margin:18px 0;padding:18px 0;border-top:1px solid #ced6d2}.badge{background:#e0efe8;color:#175d51;border-radius:24px;padding:5px 13px}footer{padding:12px 0 45px;color:#586974;font-size:14px}#desc{max-width:900px}#prev,#next{font-weight:bold}#hint{font-size:13px;color:#596975}summary{cursor:pointer;font-weight:600}li{margin:7px 0}@media(max-width:740px){#tabs button{width:calc(25% - 5px)}button,a{font-size:13px;padding:5px 8px}#frame.side{aspect-ratio:8/9}#frame.side #old{right:0;bottom:50%}#frame.side #new{left:0;top:50%}figcaption{font-size:12px;top:5px;left:5px}#new figcaption{right:5px}header{padding-top:12px}}
+</style>
+<header><div><small>SAKURAMACHI　/　UNITY URP</small><h1>樱町 · 画面验收</h1></div><span class="badge">Gemini · 6 / 6 通过</span></header>
+<main><div class="bar"><nav id="versions"><button>V6 → V7</button><button>V7 → V8</button><button>V6 → V8</button></nav><nav><button id="side">并排查看</button><button id="zoom">局部放大 ×2</button><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></nav></div>
+<nav id="tabs"></nav>
+<div class="row"><h2 id="title"></h2><span id="hint">拖动白线比较同一位置 · 可用方向键微调</span></div><p id="desc"></p>
+<div id="frame"><figure id="new"><img alt="修改后"><figcaption></figcaption></figure><figure id="old"><img alt="修改前"><figcaption></figcaption></figure><i id="rule"></i><input type="range" aria-label="修改前画面占比" min="0" max="100" value="47"></div>
+<div class="bar"><span id="note"></span><nav><a id="a" target="_blank">修改前原图</a><a id="b" target="_blank">修改后原图</a></nav></div>
+<p id="critique" style="padding:12px 18px;background:#e6eee9;border-left:3px solid #145e57"></p><section><h2>验收记录</h2><p>V7 经两次返修后通过。V8 由 Gemini 4 Neon High 复审，六个机位均通过，未发现重大视觉穿帮。点击上方缩略图查看各机位的保留意见。</p>
+<details open><summary>范围与局限</summary><ul>
+<li>V6 → V7 覆盖 6 个机位。V7 → V8 覆盖 8 个机位。河岸与轮轴为本轮新增对照，V7 使用改动前补拍的画面。原图来自 Unity Editor Play，动态花瓣和波纹的相位会变化。</li>
+<li>Gemini 参照原视频的 16 帧拼图审查主街、远山、河岸、站台、轮轴、八百屋。便利店与樱花道用于回归对照。静态图不验证运动和声音。</li>
+<li>V8 使用探针加程序波纹，桥影是按两座桥位置估算的近似倒影。室内暖光使用材质着色。车轮细节随车移动，未新增独立轮轴旋转动画。</li>
+<li>Play 实测 37 段店内路线。高画质和性能档帧间隔中位数分别为 9.63 ms 和 7.96 ms。编辑器每档 97 帧，含手动相机渲染，不能推算 Windows Player 帧率。</li></ul></details></section>
+<footer>樱町独立场景　/　Assets/Scenes/SakuramachiTown.unity　 ·　图片与本网页使用相对路径，移动时请保留目录结构。</footer></main>
+<script>
+const shots=[
+['High','站前主街','35% 72%','看白车下方、树冠与远端站台。V7 接入间接光并减弱樱花内部黑边。','观察柏油路上斜向投影的边缘，以及白车背光面和阳光下的人行道。加深冷色遮蔽，保留高光。'],
+['40_Bridge','灯笼桥','73% 33%','看左右两排挂灯。V7 将串灯抬高并向内移，平滑灯罩，错开路灯。','看灯笼背后的远山林线。分层雾色与树冠色差拉开远近，山脊轮廓仍受原网格限制。'],
+['06_River','沿河步道','67% 68%','','看桥墩下方和右岸。桥影随视角偏移，水面增加流动的明暗碎波，岸边颜色更深。'],
+['110_Hanami','站台电车','67% 53%','看雨棚下的地砖、驾驶窗和车身背光面。V7 引入反射与探针间接光。','看粉色腰线和下方奶油白面板。车漆加入环境反射、掠射高光和低处冷色反光，变化比轮轴细微。'],
+['Wheel','轮轴特写','39% 67%','','看轮心。增加轴盖、紧固件和悬挂层次，组合为列车下的独立网格。'],
+['114_Ya6','八百屋','81% 74%','看中间货台与后墙。移开遮挡招牌的伞面，修正秤盘与价签，平滑果蔬。','看右侧梨、带叶苹果、青菜和后墙货架。补充品类与分区陈列，增加室内暖色明暗层次。'],
+['21_Mart','便利店','58% 52%','观察玻璃高光、室内货架和墙角的明暗衔接。','观察橱窗内的暖色和外墙投影。这里用于检查全镇统一着色后的内外色差。'],
+['54_Hanami','樱花坡道','62% 30%','看头顶的花簇和护栏旁灯座。V7 去除碎片装饰、细枝黑线和直杆状小花。','观察花冠阴影与地面日照，检查全局调整有没有破坏上轮的柔和效果。']];
+const $=s=>document.querySelector(s),frame=$('#frame'),range=$('input'),modes=[...document.querySelectorAll('#versions button')],pairs=[[6,7],[7,8],[6,8]];
+let idx=5,mode=1,zoom=false;
+function src(i,v){return ({6:'images/',7:'V7/C/',8:'V8/A/'})[v]+shots[i][0]+'.png'}
+shots.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML='<img alt="" src="'+src(i,8)+'">'+s[1];b.onclick=()=>show(i);$('#tabs').append(b)});
+function show(i){idx=(i+8)%8;let s=shots[idx],missing=!s[3];if(missing)mode=1;
+modes.forEach((b,j)=>{b.disabled=missing&&j!==1;b.classList.toggle('on',mode===j);b.onclick=()=>{mode=j;show(idx)}});
+[...$('#tabs').children].forEach((b,j)=>b.classList.toggle('on',j===idx));
+$('#title').textContent='0'+(idx+1)+' / '+s[1];$('#desc').textContent=mode===0?s[3]:mode===1?s[4]:s[3]+s[4];
+$('#note').textContent=missing?'新增机位 · 无 V6 同角度原图':'同机位实拍 · 先旧后新';
+const feedback=['车底与路面的投影对比还可以更深。','中景针叶树的圆锥轮廓、山体块面仍偏硬。','桥影已能辨认，反光层次仍偏淡。','车身条纹和站台顶棚投影协调，漆面仍偏哑光。','车轮贴轨、轴盖螺栓清晰，转向架与金属着色仍简化。','品类增加，陈列仍有重复，顶墙与地面受白灯影响偏冷。'];$('#critique').textContent=mode===0?'V7 · 三轮复审通过。退回修正的重点为山坡樱花、灯笼桥和八百屋。':feedback[idx]?'Gemini · 通过　'+feedback[idx]:'补充回归机位 · 未单独列入 V8 的六项 Gemini 判定。';frame.style.setProperty('--focus',s[2]);pairs[mode].forEach((v,j)=>{let el=$(j?'#new':'#old');el.querySelector('img').src=src(idx,v);el.querySelector('figcaption').textContent='V'+v+(j?' · 后':' · 前');$(j?'#b':'#a').href=src(idx,v)})}
+range.oninput=()=>frame.style.setProperty('--cut',range.value+'%');
+$('#side').onclick=()=>{let s=frame.classList.toggle('side');$('#side').textContent=s?'拖动对照':'并排查看';$('#hint').textContent=s?'前后原图同步放大':'拖动白线比较同一位置'};
+$('#zoom').onclick=()=>{zoom=!zoom;frame.style.setProperty('--zoom',zoom?2:1);$('#zoom').textContent=zoom?'恢复全图':'局部放大 ×2'};
+$('#prev').onclick=()=>show(idx-1);$('#next').onclick=()=>show(idx+1);show(idx);
+</script></html>

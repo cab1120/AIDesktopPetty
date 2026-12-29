@@ -1,6 +1,7 @@
 Shader "SakuramachiTown/Spring"
 {
  Properties {
+  _Finish("Town finish", Float)=0
   [MainTexture] _BaseMap("Texture",2D)="white"{}
   [MainColor] _BaseColor("Tint", Color)=(1,1,1,1)
   _EmissionColor("Glow", Color)=(0,0,0,0)
@@ -27,12 +28,13 @@ Shader "SakuramachiTown/Spring"
   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
   CBUFFER_START(UnityPerMaterial)
   float4 _BaseColor,_BaseMap_ST,_EmissionColor,_TunnelPlaneMin,_TunnelPlaneMax;
-  float _Surface,_SignGlow,_Lens,_Petal,_EmissionStrength,_Style,_Cutoff,_Inside,_Cull,_Dst,_Src,_Write,_TunnelClip;
+  float _Finish,_Surface,_SignGlow,_Lens,_Petal,_EmissionStrength,_Style,_Cutoff,_Inside,_Cull,_Dst,_Src,_Write,_TunnelClip;
   CBUFFER_END
   TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
   float _TownEco;
-  struct Input {float4 vertex:POSITION;half3 normal:NORMAL;float2 uv:TEXCOORD0;};
-  struct V {float4 clipPos:SV_POSITION;float3 world:TEXCOORD0;float2 uv:TEXCOORD1;half3 normal:TEXCOORD2;half fog:TEXCOORD3;};
+  float4 _TownBypass;
+  struct Input {float4 vertex:POSITION;half3 normal:NORMAL;float2 uv:TEXCOORD0;float2 lm:TEXCOORD1;};
+  struct V {float4 clipPos:SV_POSITION;float3 world:TEXCOORD0;float2 uv:TEXCOORD1;half3 normal:TEXCOORD2;half fog:TEXCOORD3;float2 lm:TEXCOORD4;};
   V vert(Input i) {
    V o;
    float3 p=TransformObjectToWorld(i.vertex.xyz);
@@ -41,6 +43,11 @@ Shader "SakuramachiTown/Spring"
    if(_Style==4) p.z+=.07*wind*saturate((2.469-p.y)*1.4);
    o.world=p;o.clipPos=TransformWorldToHClip(p);
    o.normal=TransformObjectToWorldNormal(i.normal);o.uv=i.uv;
+   o.lm=i.lm*unity_LightmapST.xy+unity_LightmapST.zw;
+   if(_Style==1 && _TownBypass.z<.5){
+    float3 radial=p-TransformObjectToWorld(float3(0,0,0));
+    o.normal=normalize(o.normal+lerp(.44,1.62,_Petal)*normalize(radial+float3(.001,.31,0)));
+   }
    o.fog=ComputeFogFactor(o.clipPos.z);
    return o;
   }
@@ -146,6 +153,13 @@ Shader "SakuramachiTown/Spring"
    if(_Style==1)tint=lerp(tint,half3(1.05,1,.99),.16);
    half window=saturate(dot(n,normalize(float3(-.32,.8,.48)))*.58+.42);
    tint=lerp(tint,half3(.70,.626,.59)+half3(.41,.398,.37)*window,_Inside*.79);
+   #if defined(LIGHTMAP_ON)
+    half3 indirect=SampleLightmap(i.lm,n);
+   #else
+    half3 indirect=SampleSH(n);
+   #endif
+   tint*=lerp(half3(.84,.84,.88),half3(1.085,1.075,1.06),lerp(saturate(indirect*1.12),half3(.653,.68,.667),_TownBypass.x));
+   if(_Style==1 && _TownBypass.z<.5) tint+=half3(.14,.094,.065)*saturate(dot(-sun.direction,v))*saturate(1-nl);
    float3 bulb=0;
    #ifdef _ADDITIONAL_LIGHTS
    for(uint k=0;k<GetAdditionalLightsCount();k++) {
@@ -209,14 +223,23 @@ Shader "SakuramachiTown/Spring"
    if(_Petal>0){
     half gradient=saturate(n.y*.35+.57);
     half3 soft=lerp(half3(.805,.615,.76),half3(1,.915,.976),gradient);
-    rgb=lerp(rgb,soft,.205);
+    float cloud=Grain(p.xz*2.7+p.yy);
+    soft=lerp(half3(.685,.405,.58),half3(1,.81,.86),saturate(.22+.42*gradient+.34*cloud));
+    rgb=lerp(rgb,soft,.57);
     rgb+=half3(.055,.04,.04)*pow(saturate(1-abs(dot(n,v))),3);
    }
    if(_Style==2){
     float2 xz=i.world.xz;float t=_Time.y;
     float w=sin(xz.y*7.6+xz.x*1.22+t*1.14)+.57*sin(xz.x*3.7-xz.y*10.3+t*.86);
     float f=pow(1-saturate(abs(v.y)),3);
-    rgb=lerp(rgb,half3(.71,.88,1),.09+.49*f)+smoothstep(1.36,1.53,w)*.24*(1-.68*_TownEco);
+    float2 flow=xz*float2(1.3,5.4)+float2(t*.12,t*.44);
+    float ripples=Grain(flow)*.7+Grain(flow*.46-t*.29)*.3;
+    float reflectedZ=p.z-v.z*max(0.,1.15-p.y)/max(.06,v.y)+(ripples-.5)*2.35;
+    float bridge=1-smoothstep(1.1,1.6,min(abs(reflectedZ+5),abs(reflectedZ-81)));
+    float edge=smoothstep(3.8,9.5,abs(xz.x+90)+ripples*1.8);
+    rgb=lerp(rgb*half3(.49,.81,.89),half3(.45,.77,.96),.13+.52*f);
+    rgb=lerp(rgb,half3(.055,.245,.326),bridge*.57+edge*.28);
+    rgb+=smoothstep(.74,.87,ripples)*.37+smoothstep(1.44,1.56,w)*.105;
    }
    if(_Style==3||_Style==5){
     float fres=pow(1-saturate(abs(dot(n,v))),3);
@@ -224,9 +247,43 @@ Shader "SakuramachiTown/Spring"
     half stripe=pow(saturate(sin(phase)),61)+.54*pow(saturate(sin(phase+.39)),170);
     if(_Style==5){
      half env=.09+.092*sin(p.y*3.9)+fres*.17;
-     rgb=lerp(rgb,half3(.68,.755,.911),env)+stripe*.106;
-    }else rgb=lerp(rgb,half3(.74,.84,1),.47+fres*.42)+stripe*.45;
+     rgb=lerp(rgb,half3(.68,.755,.911),env)+stripe*.205;
+    }else rgb=lerp(rgb,half3(.74,.84,1),.47+fres*.42)+stripe*.6;
     col.a=saturate(col.a+fres*.22+stripe*.19);
+   }
+   if(_TownBypass.y<.5 && _TownEco<.5 && (_Surface==3||_Style==3||_Style==5||_Style==2)){
+    float3 rn=n;
+    if(_Style==2)rn=normalize(n+float3(sin(i.world.x*4+_Time.y),0,cos(i.world.z*6+_Time.y))*.074);
+    half3 env=GlossyEnvironmentReflection(reflect(-v,rn),i.world,_Surface==3?.41:.205,1);
+    half rim=pow(1-saturate(abs(dot(v,rn))),3);
+    rgb=lerp(rgb,min(1.24,env),(_Style==2?.33:_Surface==3?.135:.195)+.19*rim);
+   }
+   rgb*=lerp(half3(.735,.811,.964),half3(1.06,1.035,1.015),sun.shadowAttenuation)*(1-_Inside)+half3(1.045,1.012,.981)*_Inside;
+   // Low-frequency atmospheric perspective breaks up the far forest in depth.
+   float dist8=distance(_WorldSpaceCameraPos,p);
+   if(_Inside<.5 && _Style!=2){
+    float air=smoothstep(29.,160.,dist8);
+    if(_Finish==2 || (_Style==1 && _Petal<.5 && dist8>28)){
+     float mass=Grain(p.xz*.42+p.y*.245);
+     float fleck=Grain(p.xz*1.9+p.y*.94);
+     float crowns=smoothstep(.25,.76,mass*.64+fleck*.36);
+     rgb=lerp(rgb,half3(.096,.235,.185)+crowns*half3(.115,.185,.086),.32);
+     rgb*=.875+.24*crowns+.09*fleck;
+     air=max(air,.15);
+    }
+    rgb=lerp(rgb,half3(.43,.635,.85),air*.51*(1-smoothstep(35.,125.,_WorldSpaceCameraPos.y)));
+   }
+   if(_Finish==1){
+    half rim8=pow(1-saturate(abs(dot(n,v))),3);
+    float band=smoothstep(.62,.83,p.y)*exp2(-abs(p.y-1.32)*3.3);
+    rgb=lerp(rgb,half3(.28,.41,.59),.11*band+.09*rim8);
+    rgb+=half3(.11,.105,.096)*(pow(shine,28)+.41*rim8);
+    if(_TownEco<.5 && _TownBypass.y<.5)rgb=lerp(rgb,min(1,GlossyEnvironmentReflection(reflect(-v,n),p,.28,1)),.065+.085*rim8);
+   }
+   if(_Inside>.5){
+    float pool=pow(saturate(.5+.25*cos((p.x+39.15)*2.12)+.25*cos((p.z-10.55)*2.36)),3);
+    rgb*=half3(1.06,1.015,.948)+pool*half3(.135,.079,.035);
+    rgb+=half3(.036,.019,.008)*pool;
    }
    rgb+=_EmissionColor.rgb*_EmissionStrength;
    if(_Lens>0 && ((_Lens==1 && _BaseColor.g>=_BaseColor.r)||(_Lens==2 && _BaseColor.r>=_BaseColor.g)))
@@ -240,6 +297,28 @@ Shader "SakuramachiTown/Spring"
   half4 depth(V i):SV_Target {Base(i);return 0;}
   ENDHLSL
   Pass {
+   Name "Meta"
+   Tags { "LightMode"="Meta" }
+   Cull Off
+   HLSLPROGRAM
+   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MetaInput.hlsl"
+   #pragma vertex bakeVert
+   #pragma fragment bakeFrag
+   V bakeVert(Input i){
+    V o=(V)0;
+    o.clipPos=MetaVertexPosition(i.vertex,i.lm,i.lm,unity_LightmapST,unity_DynamicLightmapST);
+    o.uv=i.uv;
+    return o;
+   }
+   half4 bakeFrag(V i):SV_Target {
+    MetaInput surface=(MetaInput)0;
+    surface.Albedo=Base(i).rgb;
+    surface.Emission=_EmissionColor.rgb*_EmissionStrength;
+    return MetaFragment(surface);
+   }
+   ENDHLSL
+  }
+  Pass {
    Name "SpringForward"
    Tags {"LightMode"="UniversalForwardOnly"}
    Cull [_Cull] ZWrite [_Write] Blend [_Src] [_Dst]
@@ -251,6 +330,10 @@ Shader "SakuramachiTown/Spring"
    #pragma multi_compile_fragment _ _SHADOWS_SOFT
    #pragma multi_compile _ _ADDITIONAL_LIGHTS
    #pragma multi_compile_fog
+   #pragma multi_compile _ LIGHTMAP_ON
+   #pragma multi_compile _ DIRLIGHTMAP_COMBINED
+   #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+   #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
    ENDHLSL
   }
   Pass {
@@ -284,3 +367,4 @@ Shader "SakuramachiTown/Spring"
   }
  }
 }
+

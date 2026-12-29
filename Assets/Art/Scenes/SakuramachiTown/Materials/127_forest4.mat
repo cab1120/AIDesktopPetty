@@ -30,6 +30,7 @@ Material:
     - _Cutoff: 0
     - _Dst: 0
     - _EmissionStrength: 0
+    - _Finish: 2
     - _Inside: 0
     - _Lens: 0
     - _Petal: 0

@@ -66,6 +66,7 @@ public static partial class TownBuild {
     }
     static IEnumerator<object> Review(){
         var scene=SceneManager.GetActiveScene();
+        if(GameObject.Find("Spring Lighting"))VerifyLighting();
         var tp=Single<TownPresentation>(scene);
         var walker=Single<TownWalker>(scene);
         var fly=Single<TownFlyDebug>(scene);
@@ -117,6 +118,17 @@ public static partial class TownBuild {
         Debug.Log("TOWN EDGE "+walker.transform.position);
         Check(walker.transform.position.z< -6.65f&&walker.transform.position.z> -7.5f&&walker.transform.position.y>.7f,"platform boarding");
         walker.FreeCamera(true);
+        var eye=cam.transform;
+        var origin=eye.localPosition;
+        var aim=eye.localRotation;
+        try {
+            eye.position=new Vector3(8.7f,.87f,-2.63f);
+            eye.LookAt(new Vector3(7.65f,.74f,-3.91f));
+            Capture(cam,"Wheel",1280);
+        } finally {
+            eye.localPosition=origin;
+            eye.localRotation=aim;
+        }
         foreach(var pt in fly.views){
             walker.Frame(pt);
             for(int i=0;i<4;i++)yield return null;

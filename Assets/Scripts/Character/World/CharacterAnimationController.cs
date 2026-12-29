@@ -6,10 +6,6 @@ public sealed class CharacterAnimationController : MonoBehaviour
     [SerializeField] private CharacterNavigator navigator;
 
     [Header("动画参数")]
-    [SerializeField] private float speedDampTime = 0.12f;
-    
-    private bool isWalking;
-
     [SerializeField]
     private float startWalkThreshold = 0.25f;
 
@@ -18,6 +14,8 @@ public sealed class CharacterAnimationController : MonoBehaviour
 
     [SerializeField]
     private float transitionDampTime = 0.08f;
+
+    private bool isWalking;
 
     private static readonly int SpeedId =
         Animator.StringToHash("Speed");
@@ -54,8 +52,6 @@ public sealed class CharacterAnimationController : MonoBehaviour
             transitionDampTime,
             Time.deltaTime);
     }
-
-
 
     public void ResetAnimation()
     {

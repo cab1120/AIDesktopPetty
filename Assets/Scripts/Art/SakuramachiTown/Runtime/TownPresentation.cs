@@ -24,6 +24,17 @@ namespace Sakuramachi.Town
         public LODGroup[] groups;
         public Shop[] shops;
         public bool performance;
+        [Header("V7 comparison - toggle during Play")]
+        public bool indirectLight=true, environmentReflections=true, leafTransmission=true, regionalGrade=true;
+        Vector4 previousBypass;
+        Volume[] regions;
+        bool previousGrade;
+        void ApplyLighting(){
+            Shader.SetGlobalVector("_TownBypass",new Vector4(indirectLight?0:1,environmentReflections?0:1,leafTransmission?0:1,0));
+            if(regions==null || previousGrade==regionalGrade)return;
+            foreach(var v in regions)if(v)v.enabled=regionalGrade;
+            previousGrade=regionalGrade;
+        }
         public int ForcedLevel { get; private set; }=-1;
         public string Interior { get; private set; }
         public float Density { get; private set; }=1;
@@ -33,10 +44,16 @@ namespace Sakuramachi.Town
         bool show,started;
         float savedEco;
         void OnEnableRuntime(){
+            view.nearClipPlane=.14f;
             weather.SetTargetCamera(view);
             SetPerformance(performance);
         }
         void OnEnable() {
+            previousBypass=Shader.GetGlobalVector("_TownBypass");
+            var rig=GameObject.Find("Spring Lighting");
+            if(rig)regions=rig.GetComponentsInChildren<Volume>(true);
+            previousGrade=!regionalGrade;
+            ApplyLighting();
             initialBias=QualitySettings.lodBias;
             saved=QualitySettings.renderPipeline;
             savedEco=Shader.GetGlobalFloat("_TownEco");
@@ -62,8 +79,9 @@ namespace Sakuramachi.Town
             for(int i=0;i<layers.Length;i++){
                 var p=i==0?profile.background:i==1?profile.midground:profile.foreground;
                 layers[i].SetFloat("SpawnRate",p.spawnRate*f);
-                layers[i].SetFloat("PetalSizeMin",p.petalSizeMin*f);
-                layers[i].SetFloat("PetalSizeMax",p.petalSizeMax*f);
+                float scale=f*(i==0?.65f:i==1?.42f:.17f);
+                layers[i].SetFloat("PetalSizeMin",p.petalSizeMin*scale);
+                layers[i].SetFloat("PetalSizeMax",p.petalSizeMax*scale);
             }
         }
         public void ForceLevel(int level) {
@@ -72,6 +90,7 @@ namespace Sakuramachi.Town
             foreach(var s in shops)if(s.near)s.group.ForceLOD(0);
         }
         void Update() {
+            ApplyLighting();
             if(Input.GetKeyDown(KeyCode.F2))SetPerformance(!performance);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(Input.GetKeyDown(KeyCode.F1))show=!show;
@@ -103,6 +122,8 @@ namespace Sakuramachi.Town
         void OnDisable() {
             if(groups!=null)foreach(var g in groups)if(g)g.ForceLOD(-1);
             if(shops!=null)foreach(var s in shops)s.near=false;
+            Shader.SetGlobalVector("_TownBypass",previousBypass);
+            if(regions!=null)foreach(var v in regions)if(v)v.enabled=true;
             QualitySettings.lodBias=initialBias;
             if(QualitySettings.renderPipeline==qualityPipeline || QualitySettings.renderPipeline==fastPipeline)QualitySettings.renderPipeline=saved;
             Shader.SetGlobalFloat("_TownEco",savedEco);

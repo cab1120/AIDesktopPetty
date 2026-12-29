@@ -90,6 +90,8 @@ VendingInteractionRunner 需空闲且已激活的队列，依次提交：移动�
 
 ## 复验入口和待确认项
 
+> 下表记录 M2 当时的按键。后续版本移除了旧欢迎与 POI 调试组件，保留 WorldActionDebugInput。请按 [当前动作接口](../API_EVENTS.md) 复验，取消键为 0。
+
 正式链从 SampleScene 登录并进入世界，体验自动开始。3DScene 的 WorldActionDebugInput 已启用，standaloneTestMode=0；只在 Editor 或 Development Build 处理键盘，欢迎活跃期间不接受普通动作。
 
 | 输入 | 行为 |

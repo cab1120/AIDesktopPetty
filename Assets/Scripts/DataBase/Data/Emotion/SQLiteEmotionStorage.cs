@@ -92,20 +92,8 @@ public class SQLiteEmotionStorage : IEmotionStorage
             DatabaseManager.Connection.Delete(record);
         }
     }
-
-    public void DeleteAll(
-        string userId,
-        string characterId)
-    {
-        DatabaseManager.Initialize();
-
-        DatabaseManager.Connection.Execute(
-            "DELETE FROM EmotionState WHERE UserId = ? AND CharacterId = ?",
-            userId,
-            characterId
-        );
-    }
 }
+
 public interface IEmotionStorage
 {
     void Save(EmotionData data);
@@ -125,10 +113,5 @@ public interface IEmotionStorage
         string userId,
         string characterId,
         int keepCount
-    );
-
-    void DeleteAll(
-        string userId,
-        string characterId
     );
 }

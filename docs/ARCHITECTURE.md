@@ -1,12 +1,12 @@
 # 架构、数据流与当前扩展边界
 
-核对日期：2026-10-28，代码基线 Git fca770f。本文件描述当前代码，建议接口另行标注。[逐脚本索引](SCRIPTS.md)、[现有接口](API_EVENTS.md)、[M0 验收](M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md)、[M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)、[实现指南](IMPLEMENTATION_GUIDE.md)分别提供定位、契约、证据和拆任务方法。
+M2 历史基线为 Git fca770f。当前场景入口和后续热更接线见 [README](../README.md)。[逐脚本索引](SCRIPTS.md)、[现有接口](API_EVENTS.md)、[M0 验收](M0/M0_ARCHITECTURE_AND_HANDOFF_2026-09-30.md)、[M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)、[实现指南](IMPLEMENTATION_GUIDE.md)分别提供定位、契约、证据和拆任务方法。
 
 ## 运行入口与场景
 
 - SampleScene 是桌面启动场景，挂载桌宠初始化、登录/管理/聊天、ConversationService、AIChat、前台/主动气泡和 Windows 表现组件。
 - 3DScene 已启用构建，由本地资源后端 Additive 加载；已有循环/Timeline 音频/樱花/天空/角色材质，M1 世界进入/返回与表现恢复已实现。
-- Assets/Prefab 是 UI Prefab 目录；目录拼写以实际路径为准。Test、LargeScene、樱花 Demo 等不作为桌宠启动契约。
+- Assets/Prefab 存放 UI 预制体。SakuramachiTown 是独立漫游场景，尚未接入桌面往返。
 - 自有脚本无 asmdef，当前按默认程序集编译。拆分前需分析静态服务、UI、平台和 Editor 的引用，不能直接从自定义程序集引用仍在 Assembly-CSharp 的类型。
 
 ## 当前责任与寿命
@@ -93,7 +93,7 @@ AppLogService 从 2026-10-04 恢复旧 AIChat.RunLog 格式：本地时间、类
 
 | ID | 源码证据/触发 | 影响 | 修复定位与验收 |
 | --- | --- | --- | --- |
-| E01 情绪名称键 | AIChat.AIPrompt/AIBubblePrompt 传 session.UserName/CharacterName；EmotionMemory.Initialize/ResetEmotion 及 SampleScene 的 EmotionBuildDebugTest 用默认名称常量 | 情绪归属与稳定 ID 分裂；改名失联，级联可能残留；F9–F12 可修改运行库 | AIChat、EmotionMemory、SQLiteEmotionStorage、调试组件；定义登录前初始化/历史映射歧义与隔离；副本测改名、切角色、级联，不直接改真实库 |
+| E01 情绪名称键 | AIChat.AIPrompt/AIBubblePrompt 传 session.UserName/CharacterName，EmotionMemory.Initialize 使用默认名称常量 | 改名后历史可能失联，按稳定 ID 级联删除可能残留 | 核对 AIChat、EmotionMemory、SQLiteEmotionStorage，定义登录前初始化、历史映射与隔离规则，在副本验证改名、切角色和级联 |
 | E02 前台原文边界 | AIContextReactionManager Debug.Log 标题；InteractionEventService 将标题/回复入键/描述；主动气泡将前台上下文发网络 | 自定义日志脱敏不代表全系统隐私保证 | 逐项确定 Unity 日志、事件保留、网络发送策略；本轮只记录事实 |
 | E03 账号安全 | DefaultDataInitializer 创建固定 Admin；LoginPanel 预填；PasswordHasher 无盐 SHA256 | 公开发布身份验证不足 | 用户已选择默认管理员后续阶段处理；密码升级需旧库兼容与备份 |
 | E04 成功提交后异常 | ConversationService 保存 Assistant 后，OnAssistantReplyFinished 未被异常边界包裹 | 关系写入抛异常时队列协程退出，回复已入库但没有成功 UI/终态；队列等待项也可能暂时停住 | 定义保存成功/关系失败的产品语义，再包围各提交阶段；用故障注入验证终态一次和下一 Turn 继续 |
@@ -126,6 +126,6 @@ Explore 提交后，Coordinator 再次验证原 Scope，经 RuntimeBindings → 
 | WorldActionQueue / Executor | 有界 FIFO、RequestId/重复移动去重、超时/取消、三态终结；旧移动回调用 operationVersion 拒绝 |
 | VendingInteractionRunner / Feedback / Toast | 逐条提交移动、交互、停留、返回；只有匹配请求成功才反馈并推进，取消先关闭流程 |
 
-M2 validator 当前只校验 WorldScope、Explore 与 ExitRequested，尚未包含会话版本。WorldActionRequest 也未承载 SessionSnapshot；接 LLM/用户身份相关动作时必须补足，不能直接沿用为完整身份协议。Speak 仅日志，PlayEmote 白名单存在但当前 Animator 未提供 Wave/Nod/Interact，饮料机用 Wait 占位。调试键只在 Editor/Development 中执行，普通 Release 命令入口待接。
+饮料机流程通过 WorldExperienceContext 携带进入时的会话、世界实例和内容版本。外部命令仍需定义授权和参数协议。角色动作与取消入口见 [接口说明](API_EVENTS.md)。
 
 M2 源码和场景已核对，用户确认 Windows Player 验收通过；本次未独立重跑，具体矩阵与 M2 压力采样未另提供。欢迎异常中断的恢复 UI、表情资源、动作参数有限数值校验（PlayEmote Duration 的 NaN）、新增对象压力回归见 [M2 移交](M2/M2_IMPLEMENTATION_AND_HANDOFF_2026-10-27.md)。本次只记录，不改功能代码。
