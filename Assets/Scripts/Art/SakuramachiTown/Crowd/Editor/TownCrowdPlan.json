@@ -1,0 +1,729 @@
+{
+  "rows": [
+    {
+      "id": 1,
+      "site": "便利店",
+      "identity": "Uyoo",
+      "model": "Assets/Art/Models/NPC/Uyoo/Prefabs/Uyoo_1.023.prefab",
+      "start": {
+        "x": 32.45,
+        "y": 12.8
+      },
+      "end": {
+        "x": 32.45,
+        "y": 12.8
+      },
+      "activity": "呼吸",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "rest": "",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle45_WaveHandSlightly.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.5,
+      "floor": 0.137,
+      "yaw": 270,
+      "seat": -1,
+      "scale": 1.13
+    },
+    {
+      "id": 2,
+      "site": "茶室",
+      "identity": "GimoZard",
+      "model": "Assets/Art/Models/NPC/GimoZard/Prefabs/GimoZard.prefab",
+      "start": {
+        "x": -37.62,
+        "y": 30.65
+      },
+      "end": {
+        "x": -37.62,
+        "y": 30.65
+      },
+      "activity": "呼吸",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "rest": "",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak04_Calm_Loop.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.16,
+      "floor": 0.137,
+      "yaw": 180,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 3,
+      "site": "药妆店",
+      "identity": "角色17",
+      "model": "Assets/Art/Models/NPC/角色17/Prefabs/角色17.prefab",
+      "start": {
+        "x": -54,
+        "y": 8.31
+      },
+      "end": {
+        "x": -54,
+        "y": 8.31
+      },
+      "activity": "呼吸",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "rest": "",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak01_Normal_Loop.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.53,
+      "floor": 0.137,
+      "yaw": 0,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 4,
+      "site": "八百屋",
+      "identity": "Jun_Blond",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_ApronShorts_Blond.prefab",
+      "start": {
+        "x": -42.1,
+        "y": 8.34
+      },
+      "end": {
+        "x": -42.1,
+        "y": 8.34
+      },
+      "activity": "呼吸",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "rest": "",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak01_Normal_Loop.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.19,
+      "floor": 0.137,
+      "yaw": 0,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 5,
+      "site": "居酒屋",
+      "identity": "Jun_Black",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_ApronJeans_Black.prefab",
+      "start": {
+        "x": 42.18,
+        "y": 10.1
+      },
+      "end": {
+        "x": 42.18,
+        "y": 10.1
+      },
+      "activity": "候客",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle09_Waiting.FBX",
+      "rest": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak04_Calm_Loop.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.56,
+      "floor": 0.137,
+      "yaw": 270,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 6,
+      "site": "自行车店",
+      "identity": "角色16",
+      "model": "Assets/Art/Models/NPC/角色16/Prefabs/角色16.prefab",
+      "start": {
+        "x": 10.99,
+        "y": 56.98
+      },
+      "end": {
+        "x": 10.99,
+        "y": 56.98
+      },
+      "activity": "看手",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle03_LookAtHands.FBX",
+      "rest": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle45_WaveHandSlightly.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.22,
+      "floor": 0.137,
+      "yaw": 270,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 7,
+      "site": "站台候车区",
+      "identity": "Haruka",
+      "model": "Assets/Art/Models/NPC/Haruka/Prefabs/Haruka_Uniform_C.prefab",
+      "start": {
+        "x": 18.3,
+        "y": -12.3
+      },
+      "end": {
+        "x": 18.3,
+        "y": -12.3
+      },
+      "activity": "手机",
+      "main": "Assets/Art/Animation/Standalone/玩手机.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": true,
+      "rate": 1,
+      "phase": 0.59,
+      "floor": 0.985,
+      "yaw": 0,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 8,
+      "site": "站台长椅",
+      "identity": "Jun_Gaming",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_Knit_Gaming.prefab",
+      "start": {
+        "x": 10,
+        "y": -13.06
+      },
+      "end": {
+        "x": 10,
+        "y": -13.06
+      },
+      "activity": "晃腿",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Sit_SwingingLegs_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.25,
+      "floor": 0.985,
+      "yaw": 0,
+      "seat": 0.5095,
+      "scale": 1
+    },
+    {
+      "id": 9,
+      "site": "樱树下 · 讲述",
+      "identity": "角色02",
+      "model": "Assets/Art/Models/NPC/角色02/Prefabs/角色02.prefab",
+      "start": {
+        "x": 3.12,
+        "y": 16.6
+      },
+      "end": {
+        "x": 3.12,
+        "y": 16.6
+      },
+      "activity": "健谈",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak07_Chatty_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.62,
+      "floor": 0.065,
+      "yaw": 306,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 10,
+      "site": "樱树下 · 倾听",
+      "identity": "角色09",
+      "model": "Assets/Art/Models/NPC/角色09/Prefabs/角色09.prefab",
+      "start": {
+        "x": 2.15,
+        "y": 17.13
+      },
+      "end": {
+        "x": 2.15,
+        "y": 17.13
+      },
+      "activity": "交谈",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak01_Normal_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.28,
+      "floor": 0.065,
+      "yaw": 112,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 11,
+      "site": "便利店外横街",
+      "identity": "Jun_Blond",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_Sailor_Blond.prefab",
+      "start": {
+        "x": 20.5,
+        "y": 17.1
+      },
+      "end": {
+        "x": 33.5,
+        "y": 17.1
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1.06,
+      "phase": 0.65,
+      "floor": 0.061,
+      "yaw": 90,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 12,
+      "site": "主街 · 花店侧",
+      "identity": "Jun_Black",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_HoodUpShorts_Black.prefab",
+      "start": {
+        "x": 3.78,
+        "y": 45
+      },
+      "end": {
+        "x": 3.78,
+        "y": 30
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 0.94,
+      "phase": 0.31,
+      "floor": 0.0855,
+      "yaw": 180,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 13,
+      "site": "灯笼巷",
+      "identity": "Haruka",
+      "model": "Assets/Art/Models/NPC/Haruka/Prefabs/Haruka_Tshirt_B.prefab",
+      "start": {
+        "x": 18.8,
+        "y": 46
+      },
+      "end": {
+        "x": 18.8,
+        "y": 30
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 0.98,
+      "phase": 0.68,
+      "floor": 0.052,
+      "yaw": 180,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 14,
+      "site": "自行车店对街",
+      "identity": "Jun_Gaming",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_TeeJeans_Gaming.prefab",
+      "start": {
+        "x": -3.8,
+        "y": 58.5
+      },
+      "end": {
+        "x": -3.8,
+        "y": 71.5
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1.02,
+      "phase": 0.34,
+      "floor": 0.077,
+      "yaw": 0,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 15,
+      "site": "公园长椅",
+      "identity": "Jun_Blond",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_TeeJeans_Blond.prefab",
+      "start": {
+        "x": 38,
+        "y": -39
+      },
+      "end": {
+        "x": 38,
+        "y": -39
+      },
+      "activity": "坐聊",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Sit_Speak02_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.71,
+      "floor": 0.027,
+      "yaw": 341,
+      "seat": 0.4825,
+      "scale": 1
+    },
+    {
+      "id": 16,
+      "site": "公园树下",
+      "identity": "角色16",
+      "model": "Assets/Art/Models/NPC/角色16/Prefabs/角色16.prefab",
+      "start": {
+        "x": 37.32,
+        "y": -37.7
+      },
+      "end": {
+        "x": 37.32,
+        "y": -37.7
+      },
+      "activity": "抱臂",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak09_ArmsCrossedCalm_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.37,
+      "floor": 0.024,
+      "yaw": 152.4,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 17,
+      "site": "神社绘马架",
+      "identity": "角色04",
+      "model": "Assets/Art/Models/NPC/角色04/Prefabs/角色04.prefab",
+      "start": {
+        "x": 83.13,
+        "y": -59
+      },
+      "end": {
+        "x": 83.13,
+        "y": -59
+      },
+      "activity": "思考",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle08_ComeUpWithAnIdea.FBX",
+      "rest": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.74,
+      "floor": 0.077,
+      "yaw": 180,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 18,
+      "site": "后山草坡",
+      "identity": "Jun_Black",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_TeeShorts_Black.prefab",
+      "start": {
+        "x": 9.5,
+        "y": -102.6
+      },
+      "end": {
+        "x": 9.5,
+        "y": -102.6
+      },
+      "activity": "鸭坐",
+      "main": "Assets/Art/Animation/Standalone/鸭子坐.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.4,
+      "floor": 14,
+      "yaw": 0,
+      "seat": 0,
+      "scale": 1
+    },
+    {
+      "id": 19,
+      "site": "山顶观景台",
+      "identity": "Haruka",
+      "model": "Assets/Art/Models/NPC/Haruka/Prefabs/Haruka_Tshirt_A.prefab",
+      "start": {
+        "x": -3,
+        "y": -104
+      },
+      "end": {
+        "x": -3,
+        "y": -104
+      },
+      "activity": "发呆",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Sit_FeelListless_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.77,
+      "floor": 14.118,
+      "yaw": 0,
+      "seat": 0.5095,
+      "scale": 1
+    },
+    {
+      "id": 20,
+      "site": "桥头屋台 · 一号",
+      "identity": "Jun_Gaming",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_ApronJeans_Gaming.prefab",
+      "start": {
+        "x": -109.25,
+        "y": 68
+      },
+      "end": {
+        "x": -109.25,
+        "y": 68
+      },
+      "activity": "讲解",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak02_Explaining_Loop.FBX",
+      "rest": "",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle45_WaveHandSlightly.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.43,
+      "floor": 0.031,
+      "yaw": 63.3,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 21,
+      "site": "屋台前 · 点单",
+      "identity": "角色04",
+      "model": "Assets/Art/Models/NPC/角色04/Prefabs/角色04.prefab",
+      "start": {
+        "x": -107.42,
+        "y": 68.92
+      },
+      "end": {
+        "x": -107.42,
+        "y": 68.92
+      },
+      "activity": "交谈",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak01_Normal_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.8,
+      "floor": 0.031,
+      "yaw": 243.3,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 22,
+      "site": "桥头屋台 · 二号",
+      "identity": "Jun_Black",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_ApronShorts_Black.prefab",
+      "start": {
+        "x": -109.25,
+        "y": 88.29
+      },
+      "end": {
+        "x": -109.25,
+        "y": 88.29
+      },
+      "activity": "交谈",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak01_Normal_Loop.FBX",
+      "rest": "",
+      "greet": "Assets/Art/Animation/Kawaii/Clips/@KA_Speak04_Calm_Loop.FBX",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.46,
+      "floor": 0.031,
+      "yaw": 110,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 23,
+      "site": "屋台前 · 等餐",
+      "identity": "角色02",
+      "model": "Assets/Art/Models/NPC/角色02/Prefabs/角色02.prefab",
+      "start": {
+        "x": -107.2,
+        "y": 87.54
+      },
+      "end": {
+        "x": -107.2,
+        "y": 87.54
+      },
+      "activity": "交叉腿",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle40_CrossLegs.FBX",
+      "rest": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.83,
+      "floor": 0.026,
+      "yaw": 298,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 24,
+      "site": "屋台外步道",
+      "identity": "Haruka",
+      "model": "Assets/Art/Models/NPC/Haruka/Prefabs/Haruka_Tshirt_C.prefab",
+      "start": {
+        "x": -104.72,
+        "y": 43
+      },
+      "end": {
+        "x": -104.72,
+        "y": 57
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 0.94,
+      "phase": 0.49,
+      "floor": 0.0575,
+      "yaw": 0,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 25,
+      "site": "对岸散步道",
+      "identity": "Jun_Blond",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_HoodUpJeans_Blond.prefab",
+      "start": {
+        "x": -75.28,
+        "y": 41.3
+      },
+      "end": {
+        "x": -75.28,
+        "y": 57.1
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 0.98,
+      "phase": 0.15,
+      "floor": 0.0575,
+      "yaw": 0,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 26,
+      "site": "铁路桥观景处",
+      "identity": "角色09",
+      "model": "Assets/Art/Models/NPC/角色09/Prefabs/角色09.prefab",
+      "start": {
+        "x": -76,
+        "y": 23
+      },
+      "end": {
+        "x": -76,
+        "y": 23
+      },
+      "activity": "张望",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle02_LookLeftAndRight.FBX",
+      "rest": "Assets/Art/Animation/Kawaii/Clips/@KA_Idle01_breathing.FBX",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.52,
+      "floor": 0.061,
+      "yaw": 206.6,
+      "seat": -1,
+      "scale": 1
+    },
+    {
+      "id": 27,
+      "site": "静园河畔长椅",
+      "identity": "Jun_Black",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_HoodieShorts_Black.prefab",
+      "start": {
+        "x": -106.62,
+        "y": -24
+      },
+      "end": {
+        "x": -106.62,
+        "y": -24
+      },
+      "activity": "看脚",
+      "main": "Assets/Art/Animation/Kawaii/Clips/@KA_Sit_LookAtToes_Loop.FBX",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.18,
+      "floor": 0.011,
+      "yaw": 90,
+      "seat": 0.539,
+      "scale": 1
+    },
+    {
+      "id": 28,
+      "site": "赏樱草地",
+      "identity": "Jun_Gaming",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_TeeShorts_Gaming.prefab",
+      "start": {
+        "x": -115,
+        "y": 15
+      },
+      "end": {
+        "x": -115,
+        "y": 15
+      },
+      "activity": "侧坐",
+      "main": "Assets/Art/Animation/Standalone/鸭子坐2.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 1,
+      "phase": 0.55,
+      "floor": 0.042,
+      "yaw": 90,
+      "seat": 0,
+      "scale": 1
+    },
+    {
+      "id": 29,
+      "site": "主街 · 学区段",
+      "identity": "Jun_Black",
+      "model": "Assets/Art/Models/NPC/Jun/Prefabs/Jun_Sailor_Black.prefab",
+      "start": {
+        "x": -3.8,
+        "y": 108
+      },
+      "end": {
+        "x": -3.8,
+        "y": 92
+      },
+      "activity": "走",
+      "main": "Assets/Art/Animation/Standalone/走.fbx",
+      "rest": "",
+      "greet": "",
+      "phone": false,
+      "rate": 0.98,
+      "phase": 0.21,
+      "floor": 0.077,
+      "yaw": 180,
+      "seat": -1,
+      "scale": 1
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+キャラクター素体 v10.0 説明書と利用規約
+Usage of CharacterBaseMesh and Terms of Use
+
+
+English description can be found below the Japanese.
+
+
+ご購入いただきありがとうございます。
+内容物の確認と、利用規約の確認をよろしくお願いします。
+
+ご質問、気になる点がございましたら、junpngspdr○gmail.com(○を@に変更してください)までご連絡ください。
+
+ver10.0 アップデート内容
+・身体全体のバランス調整
+・ウエイトの調整
+
+内容物
+・CharacterBaseMesh_v10.0.blend
+Blender バージョン3.5で作成しました。
+古いバージョンですと一部のGeometryNode、頂点グループやマテリアルなどの設定がうまくいかない場合がございますのでご了承ください。
+
+本体である素体モデル(顔、身体)、個人的に作成したおまけの服やアクセサリーのモデルが入っています。
+スケルトン、ウエイト、マテリアル、法線編集など設定済みです。
+
+顔の各パーツモデルにはいくつかのシェイプキーが、アーマチュアにはポーズが設定されています。
+動作確認用にご利用ください。
+
+・Character_basemesh_v10.0.unitypackage
+UnityにインポートすることでVRChat用に設定したモデルを使用できます。
+エクスプレッションメニューに表情を設定しています。
+揺れものはPhysics Bone v1.1で設定しています。
+シェーダーにはlilToonを使用しています。このunitypackageと一緒に、lilToonのunitypackageもインポートしてください。
+lilToon↓
+https://lilxyzw.github.io/lilToon/#/
+
+・VRC_CharacterBaseMesh_v10.0.blend
+VRChat用モデルのblendデータです。
+
+・VRC_CharacterBaseMesh_v10.0
+VRChat用モデルをUnityにインポートした際に使ったデータです。
+
+・Textures
+キャラクター素体のマテリアルに使用するテクスチャが入っています。
+もしモデルにテクスチャが設定されていない場合は、ここからテクスチャを手動設定してください。
+
+・Tips
+素体を使う上での豆知識を紹介しています。
+
+
+利用規約
+本モデルを購入した時点で本利用規約に同意したとみなします。
+
+できること
+・非商用での利用
+・レンダリングされた映像や画像、スクリーンショットの商用利用
+・動画(Vtuberなど)での商用利用
+・ゲームでの商用利用
+・SNSへの投稿
+・以下の、「配布、販売する際に必要なこと」を満たした状態での、この素体を利用、改変して作成した「独創性」のあるモデルの配布、販売。
+※「独創的」の基準は私の主観です。もし基準に達していないと判断するものが出品されていた場合、ご注意させていただく場合がございます。基本的には皆様の善意にお任せします。
+・R18可。常識の範囲内でよろしくお願いします。
+
+できないこと
+・あまりにも酷似しているか、素体のままでの配布、販売
+・素体をデータから簡単に取り出せるような形式のゲーム、映像作品の配布、販売
+・以下の、「配布、販売する際に必要なこと」を満たさない状態での配布、販売
+
+配布、販売する際に必要なこと(大事!!!)
+・この素体を利用、改変して作成したモデルを配布、販売する際は、そのモデルを再配布、再販売できないように対策するか、規約に二次配布禁止と設定してください。
+
+その他
+・背景テクスチャはAI(Midjourney)を使用して作成しました。ご自由にお使いください。
+
+ご質問がありましたら、気兼ねなく私のメールjunpngspdr○gmail.com(○を@に変更してください)までご連絡ください。
+
+--------------------------------------------------------------------------------------------------------------------------------------
+
+Thank you for your purchase！
+Please check the contents and review the Terms of Use.
+
+If you have any questions or concerns, please contact us at junpngspdr○gmail.com (please change ○ to @).
+
+ver10.0 update contents
+・Adjustment of overall body balance
+・Adjustment of weights
+
+Contents
+・CharacterBaseMesh_v10.0.blend
+Created with Blender version 3.5.
+Please note that some GeometryNode, vertex group and material settings may not work well with older versions.
+
+It contains the main body model (face and body), and extra clothing and accessory models that I personally created.
+Skeletons, weights, materials, normal editing, etc. have already been set up.
+
+Each face part model has several shape keys and armatures have poses set.
+Please use them to check the operation.
+
+・Character_basemesh_v10.0.unitypackage
+Import into Unity to use the model set up for VRChat.
+Facial expressions are set in the expression menu.
+Swaying things are set with Physics Bone v1.1.
+Lil toon is used for shaders.Along with this unitypackage, please also import lilToon unitypackage.
+lilToon↓
+https://lilxyzw.github.io/lilToon/#/
+
+・VRC_CharacterBaseMesh_v10.0.blend
+This is the blend data of the model for VRChat.
+
+・VRC_CharacterBaseMesh_v10.0.fbx
+Data used when importing the VRChat model into Unity.
+
+・Textures
+Textures used for the character base material.
+If the model is not textured, you can manually set the textures here.
+
+
+・Tips
+Tips of knowledge about using the base mesh are introduced here.
+
+
+Terms of Use
+By purchasing this model, you agree to these terms of use.
+
+What you can do
+・Non-commercial use
+・Commercial use of rendered videos, images, and screenshots
+・Commercial use in videos (Vtuber, etc.)
+・Commercial use in games
+・Posting on SNS
+・Distribution or sale of "original" models created by using or modifying this element, provided that the following "requirements for distribution or sale" are met.
+*The criteria for "originality" are subjective to me. If there are items on display that I judge do not meet the criteria, I may take note of them. Basically, I leave it to your goodwill.
+・R18 is acceptable. Please keep within the bounds of common sense.
+
+What we cannot do
+・Distribution or sale of the work with too close resemblance or in its original state.
+・Distribution or sale of games or video works in a format that makes it easy to take out the original data.
+・Distribution or sale of games or video works in such a way that the data can be easily extracted from the original.
+
+Necessary conditions for distribution and sale (Important!!!)
+If you distribute or sell a model created by using or modifying this model, you must take measures so that the model cannot be redistributed or re-sold, or set the prohibition of secondary distribution in the terms and conditions of the agreement.
+
+Other
+The background texture was created using AI (Midjourney). Please feel free to use them.
+
+If you have any questions, please feel free to contact me at junpngspdr○gmail.com (change ○ to @).

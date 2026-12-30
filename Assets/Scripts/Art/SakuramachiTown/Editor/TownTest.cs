@@ -48,6 +48,7 @@ public static partial class TownBuild {
         Debug.Log("TOWN PLAY RESULT "+code);
         EditorApplication.Exit(code);
     }
+    static string recording;
     static void Capture(Camera cam,string id,int width=960){
         var prev=cam.targetTexture;var old=RenderTexture.active;
         var rt=RenderTexture.GetTemporary(width,width*9/16,24,RenderTextureFormat.ARGB32);
@@ -58,7 +59,7 @@ public static partial class TownBuild {
             image.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);image.Apply();
             var pixels=image.GetPixels32();
             Check(pixels.Any(x=>x.b>161)&&pixels.Any(x=>x.r<98),"blank capture "+id);
-            File.WriteAllBytes(L+id+".png",image.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(recording,id+".png"),image.EncodeToPNG());
         }finally{
             cam.targetTexture=prev;RenderTexture.active=old;
             RenderTexture.ReleaseTemporary(rt);Object.DestroyImmediate(image);
@@ -66,6 +67,22 @@ public static partial class TownBuild {
     }
     static IEnumerator<object> Review(){
         var scene=SceneManager.GetActiveScene();
+        bool traceWalker=System.Environment.GetEnvironmentVariable("D14_TOWN_REGRESSION")=="1";
+        recording=traceWalker
+            ? ".ai/loops/d14-town-motion/T15-"+System.DateTime.Now.ToString("yyyyMMdd-HHmmss"):L;
+        Directory.CreateDirectory(recording);
+        Debug.Log("TOWN OUTPUT "+recording);
+        // This batch-only legacy test seeks the director. Keep it isolated from
+        // D14's natural-clock tests, including the later camera teleports.
+        var drivers=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<TownNpcDriver>(true)).ToArray();
+        var actors=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<NpcLocomotion>(true)).ToArray();
+        if(drivers.Length!=0 || actors.Length!=0){
+            Check(drivers.Length==1 && actors.Length==1 && drivers[0].actor==actors[0],"D14 assembly");
+            drivers[0].enabled=false;
+            actors[0].gameObject.SetActive(false);
+            Check(!drivers[0].isActiveAndEnabled && !actors[0].isActiveAndEnabled,"D14 isolated from legacy seeks");
+            Debug.Log("TOWN D14 isolated before legacy timeline review");
+        }
         if(GameObject.Find("Spring Lighting"))VerifyLighting();
         var tp=Single<TownPresentation>(scene);
         var walker=Single<TownWalker>(scene);
@@ -82,10 +99,28 @@ public static partial class TownBuild {
         Debug.Log("TOWN START "+dir.time+" audio="+string.Join(",",sound.Select(c=>((AudioPlayableAsset)c.asset).clip.name+"@"+c.start))+" "+cam.pixelWidth+"x"+cam.pixelHeight);
         Check(sound.Length==6&&loop.movementLoop&&loop.movementAudio,"audio");
         Check(timeline.GetOutputTracks().All(track=>dir.GetGenericBinding(track)),"track binding");
+        const float dt=1f/60;
+        int Steps(float metres)=>Mathf.CeilToInt(metres/(walker.speed*dt));
+        float Travel(Vector3 from)=>Vector3.ProjectOnPlane(walker.transform.position-from,Vector3.up).magnitude;
+        Check(Mathf.Approximately(walker.speed,1.2f)&&Mathf.Approximately(walker.fastSpeed,3.2f),"Walker speeds");
+        Check(walker.BeginSimulation(),"simulation handoff");
+        try{
+            yield return null;
+            var before=walker.transform.position;
+            walker.Walk(Vector2.up,true,dt);
+            var once=walker.transform.position;
+            walker.Walk(Vector2.right,true,dt);
+            Check(Mathf.Abs(Travel(before)-walker.fastSpeed*dt)<.01f && walker.transform.position==once,
+                "simulated move consumed once");
+        }finally{walker.EndSimulation();}
+        Check(!walker.Simulating,"simulation released");
+        walker.ReturnHome();
+        Physics.SyncTransforms();
         var start=walker.transform.position;
-        for(int i=0;i<45;i++)walker.Walk(Vector2.up,false,1/60f);
-        Debug.Log("TOWN WALK "+start+" -> "+walker.transform.position);
-        Check(Vector3.Distance(start,walker.transform.position)>2 && Mathf.Abs(walker.transform.position.y)<1,"walk");
+        int walkFrames=Steps(2.85f);
+        for(int i=0;i<walkFrames;i++)walker.Walk(Vector2.up,false,dt);
+        Debug.Log($"TOWN WALK {start} -> {walker.transform.position} frames={walkFrames} distance={Travel(start):F3}");
+        Check(Mathf.Abs(Travel(start)-walkFrames*dt*walker.speed)<.10f && Mathf.Abs(walker.transform.position.y)<1,"walk");
         yield return null;
         Capture(cam,"Home");
         dir.Pause();
@@ -110,13 +145,43 @@ public static partial class TownBuild {
         }
         yield return null;
         var controller=walker.GetComponent<CharacterController>();
+        // Each synchronous Walk is a simulated 1/60 s step. Do not use rendered frame numbers.
+        var trace=traceWalker ? new System.Text.StringBuilder(
+            "area,leg,step,budget,initialXZ,speed,expectedXZ,actualXZ,remainingXZ,side\n") : null;
+        void RecordStep(string area,int leg,int index,int budget,float initial,Vector3 before,float left){
+            if(trace==null)return;
+            int side=(controller.collisionFlags&CollisionFlags.Sides)!=0 ? 1 : 0;
+            trace.AppendLine(System.FormattableString.Invariant(
+                $"{area},{leg},{index},{budget},{initial:R},{walker.speed:R},{walker.speed*dt:R},{Travel(before):R},{left:R},{side}"));
+        }
         controller.enabled=false;
         walker.transform.SetPositionAndRotation(new Vector3(3.03f,1.28f,-8.9f),Quaternion.identity);
         controller.enabled=true;
         Physics.SyncTransforms();
-        for(int i=0;i<82;i++)walker.Walk(Vector2.up,false,1/60f);
-        Debug.Log("TOWN EDGE "+walker.transform.position);
-        Check(walker.transform.position.z< -6.65f&&walker.transform.position.z> -7.5f&&walker.transform.position.y>.7f,"platform boarding");
+        var barrier=GameObject.Find("Platform edge").GetComponent<BoxCollider>();
+        float gap=barrier.bounds.min.z-walker.transform.position.z;
+        int edgeFrames=Steps(gap+.5f);
+        // Keep the original start and sample the original 82 frames as well as
+        // the distance-based run. Count a collision only when the controller reports one.
+        const int legacyFrames=82;
+        bool hitSide=false;
+        int firstHit=0;
+        for(int i=1;i<=edgeFrames;i++){
+            var before=walker.transform.position;
+            walker.Walk(Vector2.up,false,dt);
+            RecordStep("Platform",0,i,edgeFrames,gap,before,barrier.bounds.min.z-walker.transform.position.z);
+            hitSide|=(controller.collisionFlags&CollisionFlags.Sides)!=0;
+            if(hitSide && firstHit==0)firstHit=i;
+            if(i==legacyFrames)
+                Debug.Log($"TOWN EDGE ORIGINAL frames={i} hitSide={hitSide} clearance={barrier.bounds.min.z-walker.transform.position.z:F3}");
+        }
+        Debug.Log($"TOWN EDGE CONTACT firstHit={firstHit}");
+        var stopped=walker.transform.position;
+        for(int i=0;i<Steps(.5f);i++)walker.Walk(Vector2.up,false,dt);
+        float clearance=barrier.bounds.min.z-stopped.z;
+        Debug.Log($"TOWN EDGE {stopped:F3} frames={edgeFrames} hitSide={hitSide} clearance={clearance:F3} drift={Travel(stopped):F4}");
+        Check(hitSide && Mathf.Abs(clearance-controller.radius)<.10f && Travel(stopped)<.01f &&
+            stopped.z< -6.65f && stopped.z> -7.5f && stopped.y>.7f,"platform boarding");
         walker.FreeCamera(true);
         var eye=cam.transform;
         var origin=eye.localPosition;
@@ -141,8 +206,10 @@ public static partial class TownBuild {
             yield return null;
             if(level>=0)Capture(cam,"Comparison"+level);
         }
+        int history=walker.HistoryVersion;
         fly.enabled=false;
-        Check(!walker.InFlight&&walker.GetComponent<CharacterController>().enabled,"flight restore");
+        Check(!walker.InFlight && controller.enabled && walker.HistoryVersion!=history &&
+            Travel(walker.spawn.position)<.01f,"flight restore");
         yield return null;
 
         var paths=Data("ShopPaths");
@@ -156,11 +223,17 @@ public static partial class TownBuild {
             Physics.SyncTransforms();
             int hits=0;
             foreach(var goal in route.Skip(1)){
-                for(int step=0;step<170;step++){
-                    var diff=goal-walker.transform.position;diff.y=0;
+                float initial=Travel(goal);
+                int budget=Steps(initial*1.25f+.75f);
+                int step=0;
+                for(;step<budget;step++){
+                    var before=walker.transform.position;
+                    var diff=goal-before;diff.y=0;
                     if(diff.magnitude<.065f)break;
-                    walker.Walk(new Vector2(diff.x,diff.z).normalized,false,1/60f);
+                    walker.Walk(new Vector2(diff.x,diff.z).normalized,false,dt);
+                    RecordStep(t.name,hits+1,step+1,budget,initial,before,Travel(goal));
                 }
+                Debug.Log($"TOWN SHOP LEG {t.name} steps={step} over170={step>170} remaining={Travel(goal):F3}");
                 if(Vector3.Distance(goal,walker.transform.position)>.26f){
                     foreach(var hit in Physics.OverlapCapsule(walker.transform.position+Vector3.up*.37f,walker.transform.position+Vector3.up*1.46f,.42f)) Debug.Log("TOWN HIT "+hit.transform.parent?.name+"/"+hit.name+" "+hit.GetType());
                     Debug.LogWarning("TOWN BLOCK "+t.name+" wanted "+goal+" actual "+walker.transform.position);
@@ -178,6 +251,7 @@ public static partial class TownBuild {
             if(tp.Interior!=shop.name||tp.Density!=0||!shop.exterior.isPlaying||!shop.near)throw new System.Exception("interior "+shop.name);
             walker.ReturnHome();
         }
+        if(trace!=null)File.WriteAllText(Path.Combine(recording,"walker-steps.csv"),trace.ToString());
         for(int i=0;i<10000 && (i<3||tp.Density<1);i++)yield return null;
         Debug.Log("TOWN OUTSIDE "+tp.Density+" "+walker.transform.position+" "+tp.Interior);
         Check(tp.Density==1,"outdoor restore");

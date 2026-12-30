@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>樱町散步 · V2 实机图册</title>
+<style>
+:root{color-scheme:light;--ink:#173c3b;--grey:#546c69;--rule:#daddd1;--rose:#b94762;--paper:#f8f7f1;--pine:#125449}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1350px;margin:auto;padding:2.2vw 4vw 32px}button,input{font:inherit;cursor:pointer}button{color:inherit;border:0;background:transparent}a{color:var(--pine);text-underline-offset:4px}
+header,.top,.caption,.slidebar,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.brand{font-weight:760;letter-spacing:2px;display:flex;align-items:center;gap:10px}.brand svg{height:28px}small,.sub,.meta{font-size:13px;color:var(--grey)}
+.top{align-items:flex-end;margin:24px 0}h1,h2,p{margin:0}h1{font-family:"Songti SC",STSong,SimSun,serif;line-height:1.3;font-size:clamp(27px,3.6vw,48px);letter-spacing:2px}.stats{display:flex;gap:26px}.stats span{display:flex;flex-direction:column;color:var(--grey);font-size:13px}.stats b{font:600 29px/1.3 Georgia;color:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:25px}nav{display:flex;flex-direction:column;gap:3px}nav button{text-align:left;display:grid;grid-template-columns:32px auto;align-items:center;border-bottom:1px solid var(--rule);line-height:1.5;padding:13px 11px}nav b{font-weight:650}nav .idx{color:var(--rose);font:italic 17px Georgia;grid-row:1/3}nav small{font-size:12px;margin-top:3px}nav button:hover{background:#eeeee6}nav button[aria-pressed=true]{background:var(--pine);border-radius:8px;color:white}nav button[aria-pressed=true] small{color:#ddebe4}nav button[aria-pressed=true] .idx{color:#ffb6be}
+.stage{min-width:0}.frame{aspect-ratio:16/9;position:relative;background:#172924;overflow:hidden;border-radius:9px}.frame img{width:100%;height:100%;display:block;object-fit:contain;position:absolute;inset:0}
+#split{position:absolute;inset:0 auto 0 50%;width:2px;background:white;box-shadow:0 0 0 1px #0003;pointer-events:none}#split::after{content:"↔";position:absolute;top:54%;left:1px;transform:translate(-50%,-50%);padding:2px 8px;background:white;border-radius:20px;color:var(--pine)}
+.frame.compare{cursor:ew-resize;touch-action:pan-y;user-select:none}.frame img{pointer-events:none}
+.slidebar{margin-top:9px;font-size:13px;color:var(--grey);gap:8px}input{flex:1;min-width:60px;accent-color:var(--pine)}.slidebar button{font-weight:bold;padding:3px}#old{clip-path:inset(0 50% 0 0)}[hidden]{display:none!important}
+.caption{margin:18px 0 5px}.caption h2{font-size:21px;letter-spacing:1px}.caption a{font-size:13px}#story{color:var(--grey);max-width:58em;line-height:1.85}footer{margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}.pill{font-size:12px;letter-spacing:1px;border:1px solid #d2d6cc; border-radius:30px;padding:3px 12px}.hint{margin-top:14px}
+@media(max-width:960px){.layout{display:flex;flex-direction:column;gap:14px}nav{order:-1;flex-direction:row;overflow-x:auto}nav button{display:block;white-space:nowrap;padding:9px 12px}nav button small,.idx,.hint{display:none}.top{margin:14px 0}.stats b{font-size:23px}.stats{gap:18px}main{padding:16px 4vw}.pill{display:none}.brand{font-size:13px}.frame{border-radius:5px}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#da7186"><path id="petal" d="M20 20Q7 10 15 1L20 5 25 1Q33 10 20 20"/><use href="#petal" transform="rotate(72 20 20)"/><use href="#petal" transform="rotate(144 20 20)"/><use href="#petal" transform="rotate(216 20 20)"/><use href="#petal" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="3" fill="#fce2ac"/></svg>樱町散步 <small>SAKURAMACHI</small></div><span class="pill">V2　/　Windows 实机采样</span><a href="15-TownPopulation.md">点位与资源清单 ↗</a></header>
+<div class="top"><div><h1>小镇人物实景图册</h1><p class="sub">车站广场 · 商店街 · 公园后山 · 两岸与屋台</p></div><div class="stats"><span><b>29</b>新增点位</span><span><b>25</b>角色造型</span><span><b>08</b>迎客位置</span><span><b>07</b>步行路线</span></div></div>
+<div class="layout">
+<section class="stage">
+<div class="frame"><img alt="" id="now"><img alt="调色前的同一机位" id="old"><div id="split"></div></div>
+<div class="slidebar" id="bar"><button id="before">◀ 调整前</button><input type="range" min="0" max="100" value="50" aria-label="调整前画面占比"><button id="after">调整后 ▶</button></div>
+<div class="caption"><h2 id="title"></h2><a id="full" href="#" target="_blank" rel="noopener">打开原图 ↗</a></div>
+<p id="story"></p>
+</section>
+<nav aria-label="实景组图"></nav>
+</div>
+<footer><div class="meta">候选 4829fb9980a07948　·　Codex 自测图像　·　单帧 640 × 360</div><a href="16-TownPopulation-Acceptance.md">独立验收记录 ↗</a></footer>
+<p class="meta hint">拼图里的历史格来自同一次实际运行。TIME 是小镇时间，ACT 是主动作，REST 是呼吸，HI 是招呼，A 为可见度百分比。使用左右方向键翻页。</p>
+</main>
+<script>
+const pages=[
+['close','站台与草地','调色对比 · 07、08、18、28','拖动分隔线，左侧是调整前，右侧是调整后。站台的冷阴影保留了环境色，肤色增加暖色补光，服装单独调整饱和度。后山和河边两种坐姿也能在近景看到完整的头发与脸。','previous'],
+['first','站前广场','出生点与七条路线','左上是从出生点望向车站的画面。树边两人在聊天，雨棚里一人看手机、一人坐着晃腿。下排从左到右是 11、12、13、14、24、25、29 号行人。'],
+['all','街区日常','14 个原地角色','上排从车站延伸到公园和神社。下排包括两位等餐顾客、后山和河边的休息位。与屋台摊主交谈的角色稍靠柜台一侧，给玩家让出位置。','previous-town'],
+['shops','迎客位置','六家室内店与两个屋台','上排依次为便利店、茶室、药妆店和八百屋，下排为居酒屋、自行车店及两处营业的屋台。独立镜头显示柜台和店员的相对高度。','previous-shops'],
+['actions','原地小动作','候客、看手、思考、交叉腿、张望','上排记录 05、06、17、23、26 号主动作的采样姿势，下排是同一人物进入呼吸后的画面。动作相位不同，每一格下方有实际采样时刻。'],
+['visits','两次来访','便利店与桥头屋台','每行前四格从日常、第一次招呼、回到日常到第二次招呼。最右边是当前画面。N 记录进入次数，同一次停留不会反复打招呼。'],
+['cross','迎面穿过','黑发水手服 Jun · 29 号','上排为同一次相遇的七个时刻。GAP 由正变负时，玩家穿过行人。A 降到 0 后恢复至 100，路段时钟继续向前。左下角是玩家第一人称视角。'],
+['rail','列车与行人循环','列车、D14 与 29 号','上排按小镇时间记录列车到站、停靠、发车和隐藏。中排为 D14 自主导航与站台视角。下排显示 29 号走向终点、渐隐、经过隐藏间隔后从起点渐显。']
+]
+const $=id=>document.getElementById(id),dir='images/CrowdV2/',slider=document.querySelector('input'),nav=document.querySelector('nav'),frame=document.querySelector('.frame')
+let current=0
+function split(v){slider.value=v;$('old').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('split').style.left=v+'%';$('split').hidden=v==0||v==100}
+function select(i){
+ current=(i+pages.length)%pages.length
+ const [key,title,detail,copy,earlier]=pages[current]
+ $('now').src=$('full').href=dir+key+'.png';$('now').alt=title
+ $('title').textContent=title;$('story').textContent=copy
+ $('old').hidden=$('bar').hidden=!earlier
+ frame.classList.toggle('compare',!!earlier)
+ if(earlier)$('old').src=dir+earlier+'.png'
+ split(earlier?50:0)
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===current))
+ const target=nav.children[current]
+ if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=target.offsetLeft-nav.offsetLeft-10
+}
+pages.forEach((p,i)=>{const b=document.createElement('button');b.innerHTML='<span class="idx">0'+(i+1)+'</span><b>'+p[1]+'</b><small>'+p[2]+'</small>';b.onclick=()=>select(i);nav.append(b)})
+slider.oninput=()=>split(+slider.value);$('before').onclick=()=>split(100);$('after').onclick=()=>split(0)
+function drag(e){const r=frame.getBoundingClientRect();split(Math.max(0,Math.min(100,Math.round((e.clientX-r.left)*100/r.width))))}
+frame.onpointerdown=e=>{if(!$('bar').hidden){frame.setPointerCapture(e.pointerId);drag(e)}}
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))drag(e)}
+document.addEventListener('keydown',e=>{if(e.target!==slider&&['ArrowLeft','ArrowRight'].includes(e.key))select(current+(e.key==='ArrowLeft'?-1:1))})
+select(0)
+</script>
+</html>

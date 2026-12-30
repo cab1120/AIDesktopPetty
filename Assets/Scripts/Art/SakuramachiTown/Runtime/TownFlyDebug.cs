@@ -12,11 +12,13 @@ namespace Sakuramachi.Town
         int index=-1;
         void Awake() { walker=GetComponent<TownWalker>(); }
         void Update() {
-            if(Input.GetKeyDown(KeyCode.F)) walker.FreeCamera(!walker.InFlight);
-            if(Input.GetKeyDown(KeyCode.F4) && views.Length>0) {
+            if(!walker.isActiveAndEnabled || walker.BlockLiveInput || Input.GetKeyDown(KeyCode.R))return;
+            if(Input.GetKeyDown(KeyCode.F)) { walker.FreeCamera(!walker.InFlight); return; }
+            if(Input.GetKeyDown(KeyCode.F4) && views!=null && views.Length>0) {
                 walker.FreeCamera(true);
                 var point=views[++index%views.Length];
                 walker.Frame(point);
+                return;
             }
             if(!walker.InFlight || Cursor.lockState!=CursorLockMode.Locked)return;
             Vector3 move=walker.view.transform.TransformDirection(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
